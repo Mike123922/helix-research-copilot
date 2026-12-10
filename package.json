@@ -1,0 +1,23 @@
+{
+  "name": "helix-research-copilot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "download:model": "node scripts/download-model.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "deploy": "npm run build:web && wrangler deploy",
+    "deploy:api": "npm run build:web && node scripts/deploy-cloudflare.mjs",
+    "dev:cloud": "npm run build:web && wrangler dev"
+  },
+  "dependencies": {
+    "node-llama-cpp": "3.22.4"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

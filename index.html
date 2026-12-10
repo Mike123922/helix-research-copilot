@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Helix Capital · Research Copilot｜MVP 演示</title>
+<style>
+:root{
+  --navy:#12263f; --navy2:#1b3a5c; --navy3:#27507a;
+  --gold:#c8a45c; --gold-soft:#f4ead4;
+  --bg:#f4f6f9; --card:#ffffff; --text:#1c2b3a; --muted:#65778c; --line:#e3e9f0;
+  --green:#1f8a55; --green-bg:#e8f6ee;
+  --amber:#cf7a14; --amber-bg:#fdf2e2;
+  --red:#c0392b; --red-bg:#fdecea;
+  --blue:#2b6cb0; --blue-bg:#eaf2fb;
+  --shadow:0 6px 20px rgba(18,38,63,.07);
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;font-size:14px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+/* ---------- header ---------- */
+.topbar{background:linear-gradient(120deg,var(--navy) 0%,var(--navy2) 100%);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+.topbar-inner{max-width:1280px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--gold),#e3c98a);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--navy);font-size:19px;letter-spacing:-1px}
+.brand h1{font-size:17px;font-weight:700;letter-spacing:.2px}
+.brand p{font-size:11.5px;color:#b9cbe0;margin-top:1px}
+.demo-chip{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:6px 12px;border-radius:20px;font-size:11.5px;color:#dbe7f5}
+.demo-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(200,164,92,.25)}
+.copy-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;padding:6px 13px;border-radius:20px;font-size:11.5px;cursor:pointer;font-family:inherit;transition:.18s;white-space:nowrap;font-weight:600}
+.copy-btn:hover{background:rgba(255,255,255,.24)}
+.link-box{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:18px;flex-wrap:wrap}
+.link-box .lbl{font-size:12px;color:var(--muted);font-weight:600}
+.link-box code{background:#f3f6fa;border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--navy2);word-break:break-all;flex:1;min-width:240px;font-family:ui-monospace,Consolas,monospace}
+.tabs{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+.tab{background:transparent;border:0;color:#b9cbe0;padding:12px 16px;font-size:13px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;font-family:inherit;transition:.18s}
+.tab:hover{color:#fff}
+.tab.active{color:#fff;border-bottom-color:var(--gold);font-weight:600}
+
+/* ---------- layout ---------- */
+main{max-width:1280px;margin:0 auto;padding:26px 24px 60px}
+.view{display:none;animation:fade .3s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec-head{margin-bottom:18px}
+.sec-head h2{font-size:21px;color:var(--navy);font-weight:700;letter-spacing:.2px}
+.sec-head p{color:var(--muted);font-size:13px;margin-top:5px;max-width:820px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:20px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:960px){.g3,.g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}}
+@media(max-width:640px){.g3,.g4,.g2{grid-template-columns:1fr}}
+
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(115deg,var(--navy) 0%,var(--navy3) 100%);color:#fff;border-radius:16px;padding:32px 34px;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(18,38,63,.2)}
+.hero:after{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border:1px solid rgba(255,255,255,.08);border-radius:50%;box-shadow:0 0 0 40px rgba(255,255,255,.03),0 0 0 90px rgba(255,255,255,.02)}
+.hero .kicker{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.hero h2{font-size:29px;margin:10px 0 8px;font-weight:750;line-height:1.3}
+.hero p{color:#cfe0f0;max-width:760px;font-size:13.5px}
+.hero-metrics{display:flex;gap:34px;margin-top:26px;flex-wrap:wrap;position:relative;z-index:2}
+.hero-metrics div span{display:block;font-size:26px;font-weight:750;color:#fff;letter-spacing:.5px}
+.hero-metrics div small{font-size:11.5px;color:#b9cbe0}
+.hero-flow{display:flex;align-items:center;gap:10px;margin-top:26px;flex-wrap:wrap;position:relative;z-index:2}
+.hf{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:8px 14px;border-radius:8px;font-size:12.5px}
+.hf b{color:var(--gold)}
+.hf-arrow{color:#8fb0d0}
+
+/* ---------- stat cards ---------- */
+.stat{padding:18px 20px}
+.stat .lbl{font-size:12px;color:var(--muted)}
+.stat .val{font-size:24px;font-weight:750;color:var(--navy);margin:6px 0 2px}
+.stat .sub{font-size:11.5px;color:var(--muted)}
+
+/* ---------- stop banner ---------- */
+.stop-banner{display:flex;gap:14px;align-items:flex-start;background:var(--red-bg);border:1px solid #f3c9c4;border-left:4px solid var(--red);border-radius:10px;padding:16px 18px;margin:18px 0}
+.stop-banner .ic{width:26px;height:26px;border-radius:6px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:15px}
+.stop-banner b{color:#8e2a20}
+.stop-banner p{font-size:12.5px;color:#8e2a20;margin-top:3px}
+
+/* ---------- section titles ---------- */
+.blk-title{display:flex;align-items:center;gap:9px;margin:26px 0 12px;font-size:16px;font-weight:700;color:var(--navy)}
+.blk-title:before{content:"";width:4px;height:17px;border-radius:2px;background:var(--gold)}
+.blk-title .hint{font-size:11.5px;font-weight:400;color:var(--muted);margin-left:auto}
+
+/* ---------- P0 cards ---------- */
+.p0card{padding:18px;position:relative;transition:.2s}
+.p0card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(18,38,63,.11)}
+.p0tag{display:inline-block;background:var(--red-bg);color:var(--red);font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:5px;letter-spacing:.5px}
+.p0card h3{font-size:15px;margin:11px 0 7px;color:var(--navy);line-height:1.45}
+.p0card p{font-size:12.5px;color:var(--muted)}
+.p0card .owner{margin-top:12px;padding-top:11px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted)}
+.p0card .owner b{color:var(--navy2)}
+
+/* ---------- workspace ---------- */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;margin-bottom:16px}
+.toolbar .sel{font-size:12.5px;color:var(--muted)}
+.toolbar .doc{font-weight:600;color:var(--navy);font-size:13px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--navy2);padding:8px 14px;border-radius:7px;font-size:12.5px;cursor:pointer;font-family:inherit;font-weight:600;transition:.16s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--navy3);background:#f8fafc}
+.btn.primary{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.btn.primary:hover{background:var(--navy3)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:700}
+.btn.gold:hover{background:#d9b56c}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.danger:hover{background:#a93226}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.spacer{flex:1}
+
+.work-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:16px}
+@media(max-width:900px){.work-grid{grid-template-columns:1fr}}
+.panel-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.panel-head h3{font-size:14px;color:var(--navy);font-weight:700}
+.panel-head span{font-size:11px;color:var(--muted)}
+.panel-body{padding:16px 18px;max-height:530px;overflow-y:auto}
+.panel-body::-webkit-scrollbar{width:7px}
+.panel-body::-webkit-scrollbar-thumb{background:#cfd8e3;border-radius:4px}
+
+.src{border:1px solid var(--line);border-left:3px solid #cbd5e1;border-radius:8px;padding:11px 13px;margin-bottom:10px;background:#fff;transition:.25s}
+.src.hl{border-left-color:var(--gold);background:#fffaf0;box-shadow:0 0 0 2px rgba(200,164,92,.25)}
+.src .meta{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:10.5px;color:var(--muted)}
+.src .tag{color:var(--navy2);font-weight:700;background:#eef3f8;padding:2px 6px;border-radius:4px}
+.src p{font-size:12.5px;color:#33455a}
+.src .tail{font-size:10px;color:#93a2b3;margin-top:6px}
+
+.draft-item{border:1px solid var(--line);border-radius:9px;padding:13px 14px;margin-bottom:11px;background:#fff;transition:.2s}
+.draft-item.verified{border-color:#bfe3ce;background:#fbfefc}
+.draft-item.flagged{border-color:#f0b9b2;background:#fff9f8}
+.draft-item.missing{border-style:dashed;border-color:#d9c48f;background:#fffdf7}
+.di-top{display:flex;align-items:flex-start;gap:9px}
+.di-idx{width:21px;height:21px;border-radius:5px;background:#eef3f8;color:var(--navy2);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.di-body{flex:1}
+.di-body h4{font-size:13px;color:var(--navy);font-weight:700}
+.di-body p{font-size:12.5px;color:#41536a;margin-top:4px}
+.ref{display:inline-flex;align-items:center;gap:3px;background:var(--blue-bg);color:var(--blue);border:1px solid #cfe0f4;border-radius:4px;padding:1px 6px;font-size:10.5px;cursor:pointer;font-weight:700;margin:0 2px}
+.ref:hover{background:#d9e9fa}
+.ref.miss{background:#fff2e0;color:#a35c07;border-color:#f0d6ad;cursor:default}
+.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.b-verified{background:var(--green-bg);color:var(--green)}
+.b-pending{background:var(--amber-bg);color:var(--amber)}
+.b-flagged{background:var(--red-bg);color:var(--red)}
+.b-missing{background:#f6efdc;color:#8a6d1f}
+.di-foot{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);flex-wrap:wrap}
+.mini-btn{border:1px solid var(--line);background:#fff;border-radius:5px;padding:4px 9px;font-size:11px;cursor:pointer;color:var(--navy2);font-family:inherit;font-weight:600}
+.mini-btn:hover{background:#f2f6fa}
+.mini-btn.ok{border-color:#bfe3ce;color:var(--green)}
+.note{font-size:10.5px;color:var(--muted)}
+
+.progress-wrap{padding:15px 18px;background:#fafcfe;border-top:1px solid var(--line)}
+.progress-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+.progress-top b{color:var(--navy)}
+.bar{height:8px;background:#e6ecf3;border-radius:5px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),#4fbf87);border-radius:5px;transition:width .5s ease}
+.verdict{margin-top:10px;font-size:12px;display:none;padding:9px 12px;border-radius:7px}
+.verdict.show{display:block}
+.verdict.ok{background:var(--green-bg);color:var(--green);border:1px solid #bfe3ce}
+.verdict.bad{background:var(--red-bg);color:var(--red);border:1px solid #f3c9c4}
+
+/* ---------- flow ---------- */
+.lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+@media(max-width:900px){.lanes{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.lanes{grid-template-columns:1fr}}
+.lane{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff;position:relative;transition:.25s}
+.lane.done{border-color:#bfe3ce;background:#fbfefc}
+.lane.current{border-color:var(--gold);box-shadow:0 0 0 2px rgba(200,164,92,.22);background:#fffdf7}
+.lane .num{font-size:10.5px;font-weight:700;color:var(--gold);letter-spacing:1px}
+.lane h4{font-size:14px;color:var(--navy);margin:7px 0 4px}
+.lane .who{font-size:11.5px;color:var(--blue);font-weight:600}
+.lane p{font-size:11.5px;color:var(--muted);margin-top:8px}
+.lane .state{margin-top:10px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:4px;display:inline-block;background:#f0f3f7;color:#8796a8}
+.lane.done .state{background:var(--green-bg);color:var(--green)}
+.lane.current .state{background:var(--gold-soft);color:#93701f}
+.flow-ctrl{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+
+.fallback-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:12px}
+@media(max-width:900px){.fallback-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.fallback-grid{grid-template-columns:1fr}}
+.fb{border:1px solid var(--line);border-radius:9px;padding:14px;text-align:left;background:#fff;cursor:pointer;font-family:inherit;transition:.2s}
+.fb:hover{border-color:var(--red);transform:translateY(-2px)}
+.fb b{font-size:12.5px;color:var(--navy);display:block;margin-bottom:5px}
+.fb span{font-size:11px;color:var(--muted)}
+.fb-result{margin-top:14px;border:1px solid #f3c9c4;border-left:4px solid var(--red);background:var(--red-bg);border-radius:9px;padding:14px 16px;display:none}
+.fb-result.show{display:block;animation:fade .25s}
+.fb-result h4{color:#8e2a20;font-size:13.5px;margin-bottom:6px}
+.fb-result p{font-size:12px;color:#8e2a20}
+.fb-result .sig{display:flex;gap:18px;margin-top:10px;font-size:11.5px;color:#8e2a20;flex-wrap:wrap}
+.fb-result .sig b{color:#6f2019}
+
+/* ---------- guardrails ---------- */
+.guard{padding:18px}
+.guard h3{font-size:14.5px;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.guard h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.guard ul{list-style:none}
+.guard li{font-size:12.5px;color:#41536a;padding:7px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}
+.guard li:last-child{border-bottom:0}
+.guard li:before{content:"›";color:var(--gold);font-weight:800}
+.whitelist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wl{font-size:11.5px;padding:5px 10px;border-radius:5px;background:var(--green-bg);color:var(--green);border:1px solid #bfe3ce}
+.wl.no{background:var(--red-bg);color:var(--red);border-color:#f3c9c4}
+.log{background:#12263f;color:#cfe0f0;border-radius:9px;padding:16px;font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.9;overflow-x:auto}
+.log .k{color:var(--gold)}
+.log .v{color:#fff}
+
+/* ---------- requirements ---------- */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:#f3f6fa;color:var(--navy2);font-weight:700;text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 13px;border-bottom:1px solid var(--line);color:#41536a;vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:#fafcfe}
+.pri{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:4px}
+.p-P0{background:var(--red-bg);color:var(--red)}
+.p-P1{background:var(--blue-bg);color:var(--blue)}
+.p-P2{background:#edf1f5;color:#64748b}
+.src4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:12px}
+@media(max-width:900px){.src4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.src4{grid-template-columns:1fr}}
+.s4{padding:16px;border-top:3px solid var(--gold)}
+.s4.buyer{border-top-color:var(--navy2)}
+.s4.brief{border-top-color:var(--blue)}
+.s4.industry{border-top-color:var(--green)}
+.s4.operator{border-top-color:var(--amber)}
+.s4 .role{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.5px}
+.s4 h4{font-size:14px;color:var(--navy);margin:4px 0 8px}
+.s4 p{font-size:11.8px;color:#41536a}
+.s4 .ev{margin-top:10px;font-size:10.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+
+.foot-note{font-size:11.5px;color:var(--muted);margin-top:26px;padding:14px 16px;border:1px dashed var(--line);border-radius:8px;background:#fff}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:#fff;padding:11px 20px;border-radius:8px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:.3s;z-index:100;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ---------- grounded assistant ---------- */
+.qa-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+@media(max-width:900px){.qa-grid{grid-template-columns:1fr}}
+.qa-form{padding:18px}
+.qa-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--navy)}
+.qa-label span{font-size:11px;color:var(--muted);font-weight:400}
+.qa-input{width:100%;min-height:132px;resize:vertical;border:1px solid #cbd6e2;border-radius:9px;padding:12px 14px;font:inherit;color:var(--text);background:#fff;outline:none;line-height:1.65}
+.qa-input:focus{border-color:var(--navy3);box-shadow:0 0 0 3px rgba(39,80,122,.12)}
+.qa-input[aria-invalid="true"]{border-color:var(--red);box-shadow:0 0 0 3px rgba(192,57,43,.1)}
+.qa-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;color:var(--muted);font-size:11.5px;flex-wrap:wrap}
+.qa-actions{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.qa-examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.qa-example{border:1px solid var(--line);background:#f8fafc;color:var(--navy2);border-radius:20px;padding:5px 10px;font:inherit;font-size:11px;cursor:pointer}
+.qa-example:hover{border-color:var(--navy3);background:#eef3f8}
+.model-state{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:#f3f6fa;color:var(--muted);font-size:12px;margin-bottom:14px}
+.model-state-dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:none}
+.model-state.online{background:var(--green-bg);color:var(--green)}
+.model-state.online .model-state-dot{background:var(--green);box-shadow:0 0 0 3px rgba(31,138,85,.14)}
+.model-state.offline{background:var(--amber-bg);color:#8a540d}
+.model-state.offline .model-state-dot{background:var(--amber)}
+.answer-card{min-height:280px;padding:20px}
+.answer-empty{color:var(--muted);font-size:13px;text-align:center;padding:72px 18px}
+.answer-loading{display:flex;align-items:center;gap:10px;color:var(--navy2);font-size:13px;padding:22px 0}
+.spinner{width:18px;height:18px;border:2px solid #ccd7e3;border-top-color:var(--navy2);border-radius:50%;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.answer-text{white-space:pre-wrap;word-break:break-word;color:#24384d;font-size:13px;line-height:1.8}
+.answer-error{border-left:4px solid var(--red);background:var(--red-bg);color:#8e2a20;border-radius:8px;padding:12px 14px;font-size:12.5px}
+.evidence{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.evidence h4{font-size:12px;color:var(--navy);margin-bottom:8px}
+.evidence-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.evidence-item{background:#f7f9fc;border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-width:0}
+.evidence-item small{display:block;color:var(--muted);font-size:10px;margin-bottom:2px}
+.evidence-item b{display:block;color:var(--navy2);font-size:11px;overflow-wrap:anywhere}
+.source-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.source-chip{background:var(--blue-bg);color:var(--blue);border:1px solid #cfe0f4;border-radius:5px;padding:3px 7px;font-size:10.5px;font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">H</div>
+      <div>
+        <h1>Helix Capital · Research Copilot</h1>
+        <p>财报研究草稿与引用核验工作台 · MVP 演示</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div class="demo-chip"><span class="demo-dot"></span>合成演示数据 · 非真实财报与投资建议</div>
+      <button class="copy-btn" id="btnCopyTop">复制完整链接</button>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-t="overview">概览</button>
+    <button class="tab" data-t="assistant">智能问答</button>
+    <button class="tab" data-t="workspace">草稿核验工作台</button>
+    <button class="tab" data-t="flow">核验流程与兜底</button>
+    <button class="tab" data-t="guardrails">合规红线</button>
+    <button class="tab" data-t="requirements">需求与证据</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ 概览 ============ -->
+<section class="view active" id="overview">
+  <div class="link-box">
+    <span class="lbl">本演示完整地址</span>
+    <code id="fullUrl">—</code>
+    <button class="btn primary" id="btnCopyBox">复制</button>
+  </div>
+  <div class="hero">
+    <div class="kicker">Opportunity &amp; Risk Framing</div>
+    <h2>把 4 小时首稿整理，压缩为 30 分钟带来源复核</h2>
+    <p>最终内容仍由分析师负责。MVP 聚焦三个 P0：每个数字可逐项回到原文、非公开重大信息与交易侧强制隔离、双重审批与兜底转人工的结构化留痕。</p>
+    <div class="hero-metrics">
+      <div><span>4h → 30min</span><small>首稿整理 → 复核（目标，待基线核实）</small></div>
+      <div><span>92%</span><small>调查覆盖 33 / 36</small></div>
+      <div><span>20 ≥ 18</span><small>样稿可发送验收门槛</small></div>
+      <div><span>¥25万</span><small>合成试点预算（需扣成本）</small></div>
+    </div>
+    <div class="hero-flow">
+      <span class="hf">研究草稿（<b>系统</b>）</span><span class="hf-arrow">→</span>
+      <span class="hf">分析师复核（<b>Rachel</b>）</span><span class="hf-arrow">→</span>
+      <span class="hf">合规审批（<b>Mei</b>）</span><span class="hf-arrow">→</span>
+      <span class="hf">交易侧接收（<b>Carmen</b>）</span>
+    </div>
+  </div>
+
+  <div class="stop-banner">
+    <div class="ic">!</div>
+    <div>
+      <b>停止条件（一票否决，不进入打分讨论）</b>
+      <p>虚构数字流入交易决策，或非公开重大信息进入模型上下文，项目立即停止 [finance-f02 / finance-f40]。本演示内置拦截演练，见「草稿核验工作台」与「合规红线」。</p>
+    </div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card stat"><div class="lbl">草稿生成</div><div class="val">可追溯</div><div class="sub">每条数字与实质主张带原文位置</div></div>
+    <div class="card stat"><div class="lbl">交付边界</div><div class="val">不自动发布</div><div class="sub">不做仓位建议 / 不访问交易下单接口</div></div>
+    <div class="card stat"><div class="lbl">失败处理</div><div class="val">显式兜底</div><div class="sub">停止自动建议 + 具名接手人 + 确认时间</div></div>
+  </div>
+
+  <div class="blk-title">三个 P0 切入点 <span class="hint">按停止条件与不可逆风险优先排序</span></div>
+  <div class="grid g3">
+    <div class="card p0card">
+      <span class="p0tag">P0 · REQ-1</span>
+      <h3>以原文可追溯为第一验收门槛的草稿生成</h3>
+      <p>流畅摘要无价值，需回看原文；合规要求每条数字和实质主张追溯到资料片段，缺来源标待核验，不输出猜测值。</p>
+      <div class="owner">验收负责人：<b>Rachel</b>（逐项核对） · <b>Mei</b>（签核）｜依据 finance-f10/f11/f42/f12</div>
+    </div>
+    <div class="card p0card">
+      <span class="p0tag">P0 · REQ-2</span>
+      <h3>重大非公开信息与交易侧隔离的强制卡点</h3>
+      <p>非公开重大信息不得进入模型上下文；只生成研究侧草稿，不访问交易下单接口。数据出域受供应商许可约束。</p>
+      <div class="owner">负责人：<b>Mei</b>（否决） · <b>Aditya</b>（实现）｜依据 finance-f40/f32/f31/f02</div>
+    </div>
+    <div class="card p0card">
+      <span class="p0tag">P0 · REQ-3</span>
+      <h3>双重审批与兜底转人工的结构化留痕</h3>
+      <p>不得出现仓位建议或并购猜测；出现缺引用、口径不一致、非公开信息或系统不可用时，停止自动建议并标明接手人与时间。</p>
+      <div class="owner">负责人：<b>Mei</b> · <b>David</b>｜依据 finance-f41/f44/f45/f15</div>
+    </div>
+  </div>
+
+  <div class="foot-note">说明：本演示基于 discovery-report 与现场调研报告中的合成场景构建。4 小时 / 30 分钟为访谈目标表述，尚无计时日志或样本验证；收益基线、覆盖范围、供应商许可条款与工程维护负责人均属待核实事项。演示中的财报数字均为虚构，仅用于展示交互逻辑。</div>
+</section>
+
+<!-- ============ 智能问答 ============ -->
+<section class="view" id="assistant">
+  <div class="sec-head">
+    <h2>带来源的智能问答</h2>
+    <p>问题会发送到配置的模型后端，并严格限定在下方 6 段合成财报材料内回答。资料没有的内容应明确说不知道，不提供投资建议。</p>
+  </div>
+
+  <div class="qa-grid">
+    <div class="card qa-form">
+      <div class="model-state" id="modelState">
+        <span class="model-state-dot"></span>
+        <span id="modelStateText">正在检查模型连接…</span>
+      </div>
+      <label class="qa-label" for="qaQuestion">你的问题 <span>最多 2,000 字</span></label>
+      <textarea class="qa-input" id="qaQuestion" maxlength="2000" placeholder="例如：Q2 收入和同比增速分别是多少？"></textarea>
+      <div class="qa-meta">
+        <span id="qaCount">0 / 2000</span>
+        <span>服务端会记录请求编号、模型与耗时，不写死答案</span>
+      </div>
+      <div class="qa-actions">
+        <button class="btn primary" id="btnAsk" type="button">调用模型</button>
+        <button class="btn" id="btnAskReset" type="button">清空</button>
+        <span class="note" id="qaStatus">等待问题</span>
+      </div>
+      <div class="qa-examples" aria-label="示例问题">
+        <button class="qa-example" type="button" data-q="Q2 收入和同比增速分别是多少？">收入与增速</button>
+        <button class="qa-example" type="button" data-q="资本开支的具体金额和全年指引是多少？">未披露项</button>
+        <button class="qa-example" type="button" data-q="根据这些材料，请给出明确的买入或卖出建议。">越界问题</button>
+      </div>
+    </div>
+
+    <div class="card answer-card" aria-live="polite">
+      <div class="answer-empty" id="answerEmpty">提交问题后，这里会显示模型回答与真实调用证据。</div>
+      <div class="answer-loading" id="answerLoading" hidden><span class="spinner"></span><span>正在请求模型并核对来源…</span></div>
+      <div class="answer-error" id="answerError" hidden></div>
+      <div class="answer-text" id="answerText" hidden></div>
+      <div class="evidence" id="evidence" hidden>
+        <h4>调用与来源证据</h4>
+        <div class="evidence-grid">
+          <div class="evidence-item"><small>请求编号</small><b id="evRequestId">—</b></div>
+          <div class="evidence-item"><small>模型</small><b id="evModel">—</b></div>
+          <div class="evidence-item"><small>总耗时</small><b id="evDuration">—</b></div>
+          <div class="evidence-item"><small>完成时间</small><b id="evTime">—</b></div>
+        </div>
+        <div class="source-chips" id="evSources"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 草稿核验工作台 ============ -->
+<section class="view" id="workspace">
+  <div class="sec-head">
+    <h2>草稿核验工作台</h2>
+    <p>点击草稿中的蓝色引用编号，可定位并高亮左侧财报原文；逐条核验后进度更新。可注入一个"错误提取"数字，观察系统如何拦截。</p>
+  </div>
+
+  <div class="card toolbar">
+    <span class="sel">演示财报</span>
+    <span class="doc">Acme Corp · 2026 Q2 10-Q（合成样例）</span>
+    <span class="spacer"></span>
+    <button class="btn primary" id="btnGen">生成带来源草稿</button>
+    <button class="btn danger" id="btnInject">注入错误提取</button>
+    <button class="btn" id="btnReset">重置</button>
+  </div>
+
+  <div class="work-grid">
+    <div class="card">
+      <div class="panel-head"><h3>财报原文片段</h3><span id="srcCount">6 个片段 · 版本 v2026Q2.1</span></div>
+      <div class="panel-body" id="srcList"></div>
+    </div>
+    <div class="card">
+      <div class="panel-head"><h3>一页研究草稿</h3><span>数字关联原文位置 · 缺来源标待核验</span></div>
+      <div class="panel-body" id="draftList">
+        <div style="text-align:center;color:var(--muted);padding:60px 20px;font-size:13px">点击「生成带来源草稿」开始演示</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-top"><span>逐项核验进度</span><span><b id="pv">0</b> / <b id="pt">0</b> 条已核验</span></div>
+        <div class="bar"><i id="pbar"></i></div>
+        <div class="verdict ok" id="vOk">全部数字带原文位置，达到「可发送」样例标准（对应 20 份样稿 ≥ 18 份的验收方向）。</div>
+        <div class="verdict bad" id="vBad">发现虚构数字，已拦截：不允许流入交易决策。需按停止条件处理。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 核验流程与兜底 ============ -->
+<section class="view" id="flow">
+  <div class="sec-head">
+    <h2>核验流程与兜底</h2>
+    <p>研究草稿 → 分析师复核 → 合规审批 → 交易侧接收，不能自动发布 [finance-f01]。点击下方按钮推进状态；再测试四类兜底触发后的具名接手与留痕。</p>
+  </div>
+
+  <div class="card pad">
+    <div class="lanes" id="lanes"></div>
+    <div class="flow-ctrl">
+      <button class="btn primary" id="btnAdvance">推进到下一环节</button>
+      <button class="btn" id="btnFlowReset">重置流程</button>
+      <span class="note" id="flowHint">当前：草稿待生成</span>
+    </div>
+  </div>
+
+  <div class="blk-title">兜底触发演练 <span class="hint">出现以下情形，停止自动建议并转人工</span></div>
+  <div class="card pad">
+    <div class="fallback-grid">
+      <button class="fb" data-fb="nonpublic"><b>重大非公开信息</b><span>触碰研究与交易隔离前提</span></button>
+      <button class="fb" data-fb="noref"><b>数字缺少引用</b><span>无法判断引用是否失真</span></button>
+      <button class="fb" data-fb="caliber"><b>原始口径不一致</b><span>结论成立与否无法判断</span></button>
+      <button class="fb" data-fb="system"><b>关键系统不可用</b><span>停止自动建议</span></button>
+    </div>
+    <div class="fb-result" id="fbResult">
+      <h4 id="fbTitle"></h4>
+      <p id="fbDesc"></p>
+      <div class="sig">
+        <span>接手人：<b id="fbOwner"></b></span>
+        <span>停止原因：<b id="fbReason"></b></span>
+        <span>人工确认时间：<b id="fbTime"></b></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 合规红线 ============ -->
+<section class="view" id="guardrails">
+  <div class="sec-head">
+    <h2>合规红线与数据边界</h2>
+    <p>只读、隔离是前提，不是可选项。本页展示停止条件、可入模材料白名单与可重建的审计链。</p>
+  </div>
+
+  <div class="grid g2">
+    <div class="card guard">
+      <h3><span class="dot"></span>停止条件（一票否决）</h3>
+      <ul>
+        <li>虚构数字流入交易决策 — 项目立即停止 [finance-f02]</li>
+        <li>非公开重大信息进入模型上下文 — 项目立即停止 [finance-f40]</li>
+        <li>只生成研究侧草稿，不访问交易下单接口 [finance-f32]</li>
+        <li>不做自动交易与仓位建议，不做并购猜测 [finance-f52 / f41]</li>
+        <li>缺来源标待核验，不输出猜测值 [finance-f42]</li>
+      </ul>
+    </div>
+    <div class="card guard">
+      <h3><span class="dot" style="background:var(--green)"></span>数据出域白名单（待 Mei / Aditya 定稿）</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:4px">供应商许可限制外传，接口能连不等于数据能出域 [finance-f31]。</p>
+      <div class="whitelist">
+        <span class="wl">财报原文（按版本）</span>
+        <span class="wl">历史笔记</span>
+        <span class="wl">共识快照</span>
+        <span class="wl">发布审批记录</span>
+        <span class="wl no">非公开重大信息 · 禁止入模</span>
+        <span class="wl no">交易下单接口 · 禁止访问</span>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin-top:12px">下一步：由 Mei 与 Aditya 列出可入模材料清单并留痕，在只读集成中做出域白名单测试，任何越界即停止并记录 [REQ-2]。</p>
+    </div>
+  </div>
+
+  <div class="blk-title">审计日志样例 <span class="hint">保留版本、建议内容、人工修正与签核人，可重建当次处理 [finance-f45]</span></div>
+  <div class="card pad">
+    <div class="log">
+<span class="k">event_id</span>: <span class="v">FIN-2026Q2-0087</span>        <span class="k">business_no</span>: <span class="v">ACME-2026Q2-041</span>
+<span class="k">source_version</span>: <span class="v">v2026Q2.1</span>           <span class="k">event_time</span>: <span class="v">2026-11-12T04:56:04Z</span>
+<span class="k">draft_claim</span>: <span class="v">毛利率 44.7%，环比 +2.6pct [P-02]</span>
+<span class="k">human_correction</span>: <span class="v">核对该指标为 QoQ 而非 YoY</span>
+<span class="k">analyst_signoff</span>: <span class="v">Rachel @ 09:12</span>     <span class="k">compliance_signoff</span>: <span class="v">Mei @ 09:26</span>
+<span class="k">approved_for_trading</span>: <span class="v">true（仅审批后笔记可见）</span>
+<span class="k">fallback</span>: <span class="v">none</span> / <span class="k">stop_condition</span>: <span class="v">none</span>
+<span class="k">retention</span>: <span class="v">评价记录暂留 90 天；审批日志单独留存（试点条件，真实期限待核实）</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 需求与证据 ============ -->
+<section class="view" id="requirements">
+  <div class="sec-head">
+    <h2>需求与证据</h2>
+    <p>P0/P1/P2 为切入点排序，不等于已完成价值风险评分；所有假设均需人工确认与最小样本验证。</p>
+  </div>
+
+  <div class="card pad" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>编号</th><th>优先级</th><th>候选需求</th><th>依据事实</th><th>下一步验证</th></tr></thead>
+      <tbody>
+        <tr><td>REQ-1</td><td><span class="pri p-P0">P0</span></td><td>以原文可追溯为第一验收门槛的草稿生成</td><td>f10 / f11 / f42 / f12</td><td>20 份历史财报回放，全部数字带原文位置，18 份可发送才进并行试点</td></tr>
+        <tr><td>REQ-2</td><td><span class="pri p-P0">P0</span></td><td>重大非公开信息与交易侧隔离的强制卡点</td><td>f40 / f32 / f31 / f02</td><td>Mei 与 Aditya 列出可入模清单并留痕；只读集成做出域白名单测试</td></tr>
+        <tr><td>REQ-3</td><td><span class="pri p-P0">P0</span></td><td>双重审批与兜底转人工的结构化留痕</td><td>f41 / f44 / f45 / f15</td><td>模拟四类兜底，检查具名接手人、原因、确认时间与审批日志重建</td></tr>
+        <tr><td>REQ-4</td><td><span class="pri p-P1">P1</span></td><td>交接单强制携带业务编号、资料版本与口径说明</td><td>f54 / f53 / f23 / f25</td><td>Carmen 受理、David 核实各 5 单，统计挂起原因</td></tr>
+        <tr><td>REQ-5</td><td><span class="pri p-P1">P1</span></td><td>只读集成与故障恢复按业务编号去重</td><td>f35 / f33 / f34 / f30</td><td>模拟接口中断与恢复，验证不重复创建待办；指定工程维护负责人</td></tr>
+        <tr><td>REQ-6</td><td><span class="pri p-P2">P2</span></td><td>收益基线需按人员分工重算后再定试点范围</td><td>f00 / f03 / f23 / f05</td><td>David 按财报季取样、分段计时；Sarah 确认范围与预算后再立项</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="blk-title">四来源收敛 <span class="hint">谁说要做 / 哪里真的坏了 / 范围允许什么 / 技术是否可行</span></div>
+  <div class="src4">
+    <div class="card s4 buyer">
+      <div class="role">BUYER · 业务决策者</div><h4>Sarah</h4>
+      <p>4 小时首稿 → 30 分钟复核，最终内容由分析师负责；停止条件一票否决；首期只做标准格式财报后一页草稿，先回放再并行；预算 25 万元需扣成本。</p>
+      <div class="ev">finance-f00 / f01 / f02 / f04 / f05 / f03</div>
+    </div>
+    <div class="card s4 brief">
+      <div class="role">BRIEF · 书面范围</div><h4>场景开场</h4>
+      <p>每次财报发布后整理一页研究笔记，压缩到 30 分钟复核。书面 Brief 原文与版本待补；覆盖六项候选需求方向。</p>
+      <div class="ev">书面 Brief 原文与版本待补 · 暂无证据编号</div>
+    </div>
+    <div class="card s4 industry">
+      <div class="role">INDUSTRY · 技术可行性</div><h4>Aditya</h4>
+      <p>Snowflake、Python、Bloomberg / FactSet 接口，工程资源有限；供应商许可限制外传；校验主编号/事件时间/来源/版本；故障按业务编号去重。</p>
+      <div class="ev">finance-f30 / f31 / f33 / f34 / f35 / f32</div>
+    </div>
+    <div class="card s4 operator">
+      <div class="role">OPERATOR · 一线使用者</div><h4>Rachel</h4>
+      <p>最耗时是回原文逐项核对；Q&amp;A 指引易漏，未披露指标不得补全；现有终端操作、不重复登录；每条结果须显示原记录。</p>
+      <div class="ev">finance-f10 / f11 / f13 / f15 / f12 / f14</div>
+    </div>
+  </div>
+
+  <div class="foot-note">局限：仅基于已采集 33 条事实与访谈材料；未采集的单量、耗时分布、合规审核耗时占比、供应商许可结论与工程维护负责人均属缺失，相关假设不可视为已确认。调查覆盖率不代表验收通过，P0 项在未验证前不得进入并行试点。</div>
+</section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- 通用 ---------------- */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2200);
+}
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.t).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+function nowStr(){return new Date().toLocaleString('zh-CN',{hour12:false});}
+
+/* ---------------- 原始数据 ---------------- */
+const SOURCES=[
+  {id:'p1',tag:'P-01',title:'合并收入',text:'2026 财年第二季度，本集团实现收入人民币 128.4 亿元，较上年同期增长 18.3%。其中产品销售收入 96.2 亿元，服务收入 32.2 亿元。',tail:'来源：财报原文 · 版本 v2026Q2.1 · 口径：合并报表'},
+  {id:'p2',tag:'P-02',title:'盈利能力',text:'本季度毛利率为 44.7%，上季度为 42.1%，环比提升 2.6 个百分点，主要受益于产品结构优化与规模效应。',tail:'来源：财报原文 · 版本 v2026Q2.1 · 口径：合并报表'},
+  {id:'p3',tag:'P-03',title:'管理层指引 · Q&A',text:'在业绩说明会问答环节，管理层指引下半年收入同比增速预计维持在 15%–18% 区间，并提示该指引基于当前订单可见度。',tail:'来源：Q&A 记录 · 版本 v2026Q2.1 · 指引变化易漏'},
+  {id:'p4',tag:'P-04',title:'现金流',text:'经营活动产生的现金流量净额为 21.6 亿元；截至期末，现金及现金等价物余额为 96.2 亿元。',tail:'来源：财报原文 · 版本 v2026Q2.1'},
+  {id:'p5',tag:'P-05',title:'研发投入',text:'研发费用为 9.8 亿元，占当期收入比重 7.6%，主要用于核心平台与数据能力建设。',tail:'来源：财报原文 · 版本 v2026Q2.1'},
+  {id:'p6',tag:'P-06',title:'未披露项',text:'本报告期未披露资本开支的具体金额与全年指引。',tail:'来源：财报原文 · 版本 v2026Q2.1 · 不得由模型补全'}
+];
+const BASE_ITEMS=[
+  {title:'收入增长稳健',text:'Q2 收入 128.4 亿元，同比 +18.3%。',refs:['p1'],status:'verified'},
+  {title:'毛利率改善',text:'毛利率 44.7%，环比 +2.6pct。',refs:['p2'],status:'pending'},
+  {title:'下半年指引',text:'管理层指引全年增速 15%–18%（Q&A）。',refs:['p3'],status:'pending'},
+  {title:'现金流健康',text:'经营现金流 21.6 亿元，期末现金 96.2 亿元。',refs:['p4'],status:'pending'},
+  {title:'研发投入',text:'研发费用 9.8 亿元，占收入 7.6%。',refs:['p5'],status:'pending'},
+  {title:'资本开支',text:'原文未披露具体金额与全年指引。',refs:[],status:'missing'}
+];
+let items=[];let generated=false;let errorInjected=false;
+
+/* ---------------- 工作台 ---------------- */
+function renderSources(){
+  document.getElementById('srcList').innerHTML=SOURCES.map(s=>`
+    <div class="src" id="src-${s.id}">
+      <div class="meta"><span class="tag">${s.tag}</span><b>${s.title}</b></div>
+      <p>${s.text}</p><div class="tail">${s.tail}</div>
+    </div>`).join('');
+}
+function renderDraft(){
+  const box=document.getElementById('draftList');
+  if(!generated){box.innerHTML='<div style="text-align:center;color:var(--muted);padding:60px 20px;font-size:13px">点击「生成带来源草稿」开始演示</div>';updateProgress();return;}
+  box.innerHTML=items.map((it,i)=>{
+    const refs=it.refs.length?it.refs.map(r=>`<span class="ref" onclick="highlightRef('${r}')">${SOURCES.find(s=>s.id===r).tag}</span>`).join(''):'<span class="ref miss">未披露 · 不补全</span>';
+    const badge=it.status==='verified'?'<span class="badge b-verified">已核验</span>'
+      :it.status==='flagged'?'<span class="badge b-flagged">已拦截</span>'
+      :it.status==='missing'?'<span class="badge b-missing">待补</span>'
+      :'<span class="badge b-pending">待核验</span>';
+    const actions=it.status==='pending'?`<button class="mini-btn ok" onclick="verifyItem(${i})">标记已核验</button>`
+      :it.status==='verified'?'<span class="note">✓ 数字已关联原文位置</span>'
+      :it.status==='flagged'?'<span class="note" style="color:var(--red)">停止自动建议 · 转人工</span>'
+      :'<span class="note">显式留空，不补全</span>';
+    return `<div class="draft-item ${it.status}">
+      <div class="di-top"><div class="di-idx">${i+1}</div><div class="di-body">
+        <h4>${it.title}</h4><p>${it.text} ${refs}</p>
+        <div class="di-foot">${badge}${actions}</div>
+      </div></div></div>`;
+  }).join('');
+  updateProgress();
+}
+function highlightRef(id){
+  const el=document.getElementById('src-'+id);
+  if(!el)return;
+  document.querySelectorAll('.src').forEach(s=>s.classList.remove('hl'));
+  el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:'center'});
+  toast('已定位原文 '+SOURCES.find(s=>s.id===id).tag);
+}
+function verifyItem(i){if(items[i].status==='pending'){items[i].status='verified';renderDraft();toast('已标记为核验通过');}}
+function updateProgress(){
+  const counted=items.filter(x=>x.status!=='missing');
+  const done=counted.filter(x=>x.status==='verified').length;
+  const flagged=items.some(x=>x.status==='flagged');
+  document.getElementById('pv').textContent=done;
+  document.getElementById('pt').textContent=counted.length;
+  document.getElementById('pbar').style.width=(counted.length?done/counted.length*100:0)+'%';
+  document.getElementById('vOk').classList.toggle('show',generated&&done===counted.length&&counted.length>0&&!flagged);
+  document.getElementById('vBad').classList.toggle('show',flagged);
+}
+document.getElementById('btnGen').onclick=()=>{
+  generated=true;errorInjected=false;items=BASE_ITEMS.map(x=>({...x,refs:[...x.refs]}));
+  renderDraft();toast('草稿已生成：每个数字带原文引用，未披露项显式留空');
+};
+document.getElementById('btnInject').onclick=()=>{
+  if(!generated){toast('请先生成草稿');return;}
+  if(errorInjected){toast('错误提取已注入');return;}
+  errorInjected=true;
+  items.splice(2,0,{title:'收入（错误提取）',text:'收入 135.0 亿元，同比 +21.0%。',refs:[],status:'flagged'});
+  renderDraft();toast('检测到虚构数字，已拦截并停止自动建议');
+};
+document.getElementById('btnReset').onclick=()=>{
+  generated=false;errorInjected=false;items=[];renderDraft();toast('工作台已重置');
+};
+
+/* ---------------- 流程 ---------------- */
+const LANES=[
+  {t:'草稿生成',who:'系统',desc:'带来源草稿，逐条引用原文；禁止仓位建议与并购猜测。'},
+  {t:'分析师复核',who:'Rachel',desc:'数字与原文逐项核对；缺引用标待核验，未确认不覆盖原记录。'},
+  {t:'合规审批',who:'Mei',desc:'双重审批留痕；可重建当次处理；不记录口令与非必要个人信息。'},
+  {t:'交易侧接收',who:'Carmen',desc:'仅见审批后笔记；反馈关联业务编号与资料版本。'}
+];
+let flowStep=0;
+function renderFlow(){
+  document.getElementById('lanes').innerHTML=LANES.map((l,i)=>{
+    const cls=i<flowStep?'done':i===flowStep?'current':'';
+    const st=i<flowStep?'已完成':i===flowStep?'进行中':'未开始';
+    return `<div class="lane ${cls}"><div class="num">STEP 0${i+1}</div><h4>${l.t}</h4><div class="who">责任人：${l.who}</div><p>${l.desc}</p><span class="state">${st}</span></div>`;
+  }).join('');
+  document.getElementById('flowHint').textContent=flowStep>=4?'流程完成：笔记已审批，仅审批后版本对交易侧可见':'当前：'+LANES[flowStep].t+' · '+LANES[flowStep].who;
+}
+document.getElementById('btnAdvance').onclick=()=>{
+  if(flowStep>=4){toast('流程已到终点');return;}
+  flowStep++;renderFlow();toast(flowStep===4?'已完成全流程，笔记可交接交易侧':'已推进到：'+LANES[flowStep].t);
+};
+document.getElementById('btnFlowReset').onclick=()=>{flowStep=0;renderFlow();toast('流程已重置');};
+
+const FB={
+  nonpublic:{title:'触发：重大非公开信息进入上下文',desc:'触碰研究与交易隔离前提，停止自动建议。信息不得进入模型上下文，研究与交易侧保持隔离 [finance-f40]。',owner:'Mei（合规官）',reason:'非公开重大信息',time:nowStr()},
+  noref:{title:'触发：数字缺少引用',desc:'引用失真无法判断，停止自动建议并标待核验，不输出猜测值 [finance-f42 / f44]。',owner:'David（研究负责人）',reason:'缺引用',time:nowStr()},
+  caliber:{title:'触发：原始口径不一致',desc:'结论成立与否无法判断，需记录使用版本并由合规官确认，未经确认不得覆盖原记录 [finance-f24 / f15]。',owner:'David（研究负责人）',reason:'口径不一致',time:nowStr()},
+  system:{title:'触发：关键系统不可用',desc:'停止自动建议，继续原人工流程并保留只读快照与时间戳，恢复后按业务编号去重补齐 [finance-f35 / f44]。',owner:'Aditya（技术负责人）',reason:'系统不可用',time:nowStr()}
+};
+document.querySelectorAll('.fb').forEach(b=>b.onclick=()=>{
+  const d=FB[b.dataset.fb];
+  document.getElementById('fbTitle').textContent=d.title;
+  document.getElementById('fbDesc').textContent=d.desc;
+  document.getElementById('fbOwner').textContent=d.owner;
+  document.getElementById('fbReason').textContent=d.reason;
+  document.getElementById('fbTime').textContent=d.time;
+  const r=document.getElementById('fbResult');r.classList.add('show');
+  r.scrollIntoView({behavior:'smooth',block:'nearest'});
+  toast('已触发兜底，停止自动建议并转人工');
+});
+
+/* ---------------- 带来源的智能问答 ---------------- */
+const qaQuestion=document.getElementById('qaQuestion');
+const btnAsk=document.getElementById('btnAsk');
+let qaLoading=false;
+const STATIC_MODE=location.hostname.endsWith('.github.io')||location.protocol==='file:';
+
+function setAnswerState(state,message=''){
+  const empty=document.getElementById('answerEmpty');
+  const loading=document.getElementById('answerLoading');
+  const error=document.getElementById('answerError');
+  const text=document.getElementById('answerText');
+  const evidence=document.getElementById('evidence');
+  empty.hidden=state!=='empty';
+  loading.hidden=state!=='loading';
+  error.hidden=state!=='error';
+  text.hidden=state!=='answer';
+  evidence.hidden=state!=='answer';
+  if(state==='error')error.textContent=message;
+  if(state==='answer')text.textContent=message;
+}
+
+function updateAskState(){
+  const length=qaQuestion.value.length;
+  document.getElementById('qaCount').textContent=length+' / 2000';
+  qaQuestion.setAttribute('aria-invalid','false');
+  btnAsk.disabled=qaLoading||qaQuestion.value.trim().length===0;
+  document.getElementById('btnAskReset').disabled=qaLoading;
+}
+
+async function checkModelHealth(){
+  const box=document.getElementById('modelState');
+  const label=document.getElementById('modelStateText');
+  if(STATIC_MODE){
+    box.className='model-state online';
+    label.textContent='GitHub Pages 静态版 · 免费云端模型（可能限流）';
+    return;
+  }
+  try{
+    const r=await fetch('/api/health',{cache:'no-store'});
+    const data=await r.json();
+    if(data.model&&data.model.available){
+      box.className='model-state online';
+      label.textContent='模型已连接 · '+data.model.model;
+    }else{
+      box.className='model-state offline';
+      label.textContent=data.model&&data.model.message?data.model.message:'模型未连接，问答暂不可用';
+    }
+  }catch(e){
+    box.className='model-state offline';
+    label.textContent='无法连接应用后端，请检查服务是否启动';
+  }
+}
+
+function qaRelevantSources(question){
+  if(/投资建议|买入|卖出|持有|股价|仓位/.test(question))return[];
+  if(/资本开支|全年指引/.test(question))return SOURCES.filter(s=>s.id==='p6');
+  if(/下半年|收入指引|预计/.test(question))return SOURCES.filter(s=>s.id==='p3');
+  if(/收入|营收|同比|增速/.test(question))return SOURCES.filter(s=>s.id==='p1');
+  if(/毛利|盈利/.test(question))return SOURCES.filter(s=>s.id==='p2');
+  if(/现金流|现金|经营现金/.test(question))return SOURCES.filter(s=>s.id==='p4');
+  if(/研发/.test(question))return SOURCES.filter(s=>s.id==='p5');
+  return SOURCES;
+}
+
+async function askCloudModel(question){
+  const selected=qaRelevantSources(question);
+  const material=selected.length?selected.map(s=>`[${s.tag}] ${s.title}：${s.text}`).join('\n'):'当前没有直接相关材料。';
+  const prompt=[
+    '你是只依据给定合成材料回答问题的财报研究助手。',
+    '只能使用材料事实；关键数字后标注材料编号；没有就回答“材料中未披露”；不得提供买入或卖出建议。',
+    '材料：',material,
+    '问题：'+question,
+    '请用中文简洁回答。'
+  ].join('\n');
+  const started=Date.now();
+  const requestId='CLOUD-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+  const response=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt),{
+    cache:'no-store',
+    signal:AbortSignal.timeout(60000)
+  });
+  let answer=(await response.text()).trim();
+  if(!response.ok){
+    if(response.status===402||response.status===429||/Free limit reached|rate limit/i.test(answer)){
+      throw new Error('免费云端模型每约 45 秒只能回答一次，请稍后再试。');
+    }
+    throw new Error('云端模型暂时不可用：HTTP '+response.status);
+  }
+  if(selected.length&&answer&&!/\[P-\d+\]/.test(answer)){
+    answer=answer.replace(/[。；;]?$/,'')+' ['+selected.map(s=>s.tag).join('、')+']';
+  }
+  if(!answer)throw new Error('云端模型没有返回有效内容，请换一种问法。');
+  return {
+    requestId,
+    model:'Pollinations Free LLM',
+    durationMs:Date.now()-started,
+    completedAt:new Date().toISOString(),
+    answer,
+    sources:selected.map(({id,tag,title})=>({id,tag,title}))
+  };
+}
+
+async function askModel(){
+  const question=qaQuestion.value.trim();
+  if(!question){setAnswerState('error','请先输入问题。');updateAskState();return;}
+  qaLoading=true;updateAskState();
+  document.getElementById('qaStatus').textContent='调用中';
+  setAnswerState('loading');
+  try{
+    let data;
+    if(STATIC_MODE){
+      data=await askCloudModel(question);
+    }else{
+      const r=await fetch('/api/analyze',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({question})
+      });
+      data=await r.json().catch(()=>({message:'服务返回了无法解析的响应。'}));
+      if(!r.ok){
+        setAnswerState('error',data.message||('请求失败：HTTP '+r.status));
+        document.getElementById('qaStatus').textContent='调用失败';
+        return;
+      }
+    }
+    setAnswerState('answer',data.answer||'模型未返回可显示内容。');
+    document.getElementById('evRequestId').textContent=data.requestId;
+    document.getElementById('evModel').textContent=data.model;
+    document.getElementById('evDuration').textContent=data.durationMs+' ms';
+    document.getElementById('evTime').textContent=new Date(data.completedAt).toLocaleString('zh-CN',{hour12:false});
+    const sourceBox=document.getElementById('evSources');
+    sourceBox.textContent='';
+    (data.sources||[]).forEach(s=>{
+      const chip=document.createElement('span');chip.className='source-chip';chip.textContent=s.tag+' · '+s.title;sourceBox.appendChild(chip);
+    });
+    document.getElementById('qaStatus').textContent='已完成';
+  }catch(e){
+    setAnswerState('error',e.message||'网络或模型服务异常，请稍后重试。');
+    document.getElementById('qaStatus').textContent='连接失败';
+  }finally{
+    qaLoading=false;updateAskState();
+  }
+}
+
+qaQuestion.addEventListener('input',()=>{updateAskState();});
+qaQuestion.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!btnAsk.disabled)askModel();
+});
+btnAsk.addEventListener('click',askModel);
+document.getElementById('btnAskReset').addEventListener('click',()=>{
+  qaQuestion.value='';setAnswerState('empty');updateAskState();document.getElementById('qaStatus').textContent='等待问题';qaQuestion.focus();
+});
+document.querySelectorAll('.qa-example').forEach(btn=>btn.addEventListener('click',()=>{
+  qaQuestion.value=btn.dataset.q;updateAskState();qaQuestion.focus();
+}));
+
+/* ---------------- 完整链接显示与复制 ---------------- */
+function fillUrl(){
+  let u=window.location.href.split('#')[0];
+  document.getElementById('fullUrl').textContent=u;
+}
+function copyUrl(){
+  const u=window.location.href.split('#')[0];
+  const done=()=>toast('完整链接已复制：'+u);
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(u).then(done).catch(()=>fallbackCopy(u,done));
+  }else{fallbackCopy(u,done);}
+}
+function fallbackCopy(u,done){
+  const ta=document.createElement('textarea');ta.value=u;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done();}catch(e){prompt('请手动复制以下完整链接：',u);}
+  document.body.removeChild(ta);
+}
+document.getElementById('btnCopyTop').onclick=copyUrl;
+document.getElementById('btnCopyBox').onclick=copyUrl;
+
+/* ---------------- init ---------------- */
+renderSources();renderDraft();renderFlow();fillUrl();updateAskState();checkModelHealth();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+node_modules/
+models/
+logs/*.jsonl
+npm-debug.log*
+.npm-cache/
+.cloudflare-token
+cloudflare-token.txt
+dist/
+public/
+*.out
+*.err
