@@ -54,11 +54,12 @@ function check(name, passed, detail) {
 }
 
 check("local_auth_mode", auth.authMode() === "local", auth.authMode());
+
 const registered = await auth.registerAccount({
   username: "teacher",
   password: "Helix2026",
 });
-check("register", registered.username === "teacher", registered.username);
+check("register_with_username_and_password", registered.username === "teacher", registered.username);
 
 const rawAccounts = localStorage.getItem(auth.accountsKey);
 check(
@@ -69,10 +70,7 @@ check(
 
 let duplicateBlocked = false;
 try {
-  await auth.registerAccount({
-    username: "TEACHER",
-    password: "Another123",
-  });
+  await auth.registerAccount({ username: "TEACHER", password: "Another123" });
 } catch {
   duplicateBlocked = true;
 }
@@ -99,109 +97,11 @@ check(
 await auth.logout();
 check("logout_clears_session", (await auth.getCurrentUser()) === null, "session removed");
 
-const cloudCalls = { signedOut: false };
-const cloudUser = {
-  id: "cloud-teacher-1",
-  email: "cloudteacher@example.com",
-  created_at: "2026-12-18T00:00:00.000Z",
-  user_metadata: { name: "cloudteacher" },
-};
-const cloudAuth = {
-  currentUser: cloudUser,
-  async signUp(params) {
-    cloudCalls.signUp = params;
-    return { data: { user: cloudUser, session: { user: cloudUser } }, error: null };
-  },
-  async signInWithPassword(params) {
-    cloudCalls.signIn = params;
-    return { data: { user: cloudUser, session: { user: cloudUser } }, error: null };
-  },
-  async getSession() {
-    return { data: { session: { user: cloudUser } }, error: null };
-  },
-  async getCurrentUser() {
-    return { data: { user: cloudUser }, error: null };
-  },
-  async signOut() {
-    cloudCalls.signedOut = true;
-    return { data: {}, error: null };
-  },
-};
-const cloudContext = {
-  console,
-  crypto: webcrypto,
-  TextEncoder,
-  Uint8Array,
-  atob,
-  btoa,
-  localStorage: new MemoryStorage(),
-  sessionStorage: new MemoryStorage(),
-  location: { href: "https://example.test/login.html", replace() {} },
-  HELIX_CLOUDBASE_CONFIG: { envId: "test-env-id", region: "ap-shanghai" },
-  cloudbase: {
-    init(config) {
-      cloudCalls.init = config;
-      return {
-        auth(options) {
-          cloudCalls.authOptions = options;
-          return cloudAuth;
-        },
-      };
-    },
-  },
-};
-cloudContext.globalThis = cloudContext;
-cloudContext.window = cloudContext;
-vm.runInNewContext(
-  fs.readFileSync(path.join(root, "auth.js"), "utf8"),
-  cloudContext,
-  { filename: "auth.js" },
-);
-const cloudAuthApi = cloudContext.HelixAuth;
-check(
-  "cloudbase_mode_enabled",
-  cloudAuthApi.authMode() === "cloudbase",
-  cloudAuthApi.authMode(),
-);
-const cloudRegistered = await cloudAuthApi.registerAccount({
-  username: "cloudteacher",
-  password: "Helix2026",
-});
-check(
-  "cloudbase_register",
-  cloudRegistered.cloud === true &&
-    cloudCalls.init?.env === "test-env-id" &&
-    cloudCalls.signUp?.username === "cloudteacher" &&
-    cloudCalls.signUp?.password === "Helix2026",
-  JSON.stringify({
-    env: cloudCalls.init?.env,
-    username: cloudCalls.signUp?.username,
-  }),
-);
-const cloudLoggedIn = await cloudAuthApi.authenticate(
-  "cloudteacher",
-  "Helix2026",
-);
-check(
-  "cloudbase_login",
-  cloudLoggedIn.cloud === true &&
-    cloudCalls.signIn?.username === "cloudteacher" &&
-    cloudCalls.signIn?.password === "Helix2026",
-  cloudCalls.signIn?.username,
-);
-await cloudAuthApi.setSession(cloudLoggedIn);
-check(
-  "cloudbase_session_restore",
-  (await cloudAuthApi.getCurrentUser())?.username === "cloudteacher",
-  "persisted CloudBase session restored",
-);
-await cloudAuthApi.logout();
-check("cloudbase_logout", cloudCalls.signedOut === true, "signOut called");
-
 const report = {
   generated_at: new Date().toISOString(),
   algorithm: "PBKDF2-SHA256",
-  storage: "localStorage demo fallback + CloudBase cross-device adapter",
+  storage: "browser localStorage/sessionStorage local demo",
+  external_api_calls: 0,
   checks,
   summary: {
     total: checks.length,

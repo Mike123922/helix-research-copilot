@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T04:19:42.868210+00:00",
+  "generated_at": "2026-12-18T04:24:22.331431+00:00",
   "scope": "静态结构、Python 语法、三任务材料、安全边界与提交文件存在性校验",
   "not_claimed": [
     "未在无 API Key 环境中假装执行 LangChain/LangGraph/LlamaIndex/CrewAI/Dify/LiteLLM 在线推理",
@@ -19,7 +19,7 @@
     {
       "name": "login_and_registration",
       "passed": true,
-      "detail": "用户名密码注册、CloudBase 跨设备认证适配、登录门禁与会话"
+      "detail": "纯本地用户名密码注册、PBKDF2 哈希、登录门禁、会话与退出"
     },
     {
       "name": "LangChain",

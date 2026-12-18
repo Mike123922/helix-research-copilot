@@ -1,7 +1,8 @@
 {
-  "generated_at": "2026-12-18T04:19:42.790Z",
+  "generated_at": "2026-12-18T04:24:22.265Z",
   "algorithm": "PBKDF2-SHA256",
-  "storage": "localStorage demo fallback + CloudBase cross-device adapter",
+  "storage": "browser localStorage/sessionStorage local demo",
+  "external_api_calls": 0,
   "checks": [
     {
       "name": "local_auth_mode",
@@ -9,7 +10,7 @@
       "detail": "local"
     },
     {
-      "name": "register",
+      "name": "register_with_username_and_password",
       "passed": true,
       "detail": "teacher"
     },
@@ -36,42 +37,17 @@
     {
       "name": "session_restores_user",
       "passed": true,
-      "detail": "05254b40-3b9a-41da-a20c-54bd84208860"
+      "detail": "b5640b7b-d061-4033-9869-f91ab0af6287"
     },
     {
       "name": "logout_clears_session",
       "passed": true,
       "detail": "session removed"
-    },
-    {
-      "name": "cloudbase_mode_enabled",
-      "passed": true,
-      "detail": "cloudbase"
-    },
-    {
-      "name": "cloudbase_register",
-      "passed": true,
-      "detail": "{\"env\":\"test-env-id\",\"username\":\"cloudteacher\"}"
-    },
-    {
-      "name": "cloudbase_login",
-      "passed": true,
-      "detail": "cloudteacher"
-    },
-    {
-      "name": "cloudbase_session_restore",
-      "passed": true,
-      "detail": "persisted CloudBase session restored"
-    },
-    {
-      "name": "cloudbase_logout",
-      "passed": true,
-      "detail": "signOut called"
     }
   ],
   "summary": {
-    "total": 13,
-    "passed": 13,
+    "total": 8,
+    "passed": 8,
     "failed": 0
   }
 }

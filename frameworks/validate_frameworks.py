@@ -97,34 +97,21 @@ def main() -> int:
     auth_js = (ROOT.parent / "auth.js").read_text(encoding="utf-8") if (ROOT.parent / "auth.js").is_file() else ""
     login_html = (ROOT.parent / "login.html").read_text(encoding="utf-8") if (ROOT.parent / "login.html").is_file() else ""
     index_html = (ROOT.parent / "index.html").read_text(encoding="utf-8") if (ROOT.parent / "index.html").is_file() else ""
-    cloudbase_config = (ROOT.parent / "cloudbase-config.js").read_text(encoding="utf-8") if (ROOT.parent / "cloudbase-config.js").is_file() else ""
     auth_ok = all(
         token in auth_js
-        for token in [
-            "PBKDF2",
-            "localStorage",
-            "sessionStorage",
-            "registerAccount",
-            "authenticate",
-            "HELIX_CLOUDBASE_CONFIG",
-            "signInWithPassword",
-            "getSession",
-        ]
+        for token in ["PBKDF2", "localStorage", "sessionStorage", "registerAccount", "authenticate"]
     ) and all(
         token in login_html
-        for token in ["loginForm", "registerForm", "登录项目", "注册并进入项目", "cloudbase.full.js"]
+        for token in ["loginForm", "registerForm", "登录项目", "注册并进入项目"]
     ) and all(
         token in index_html
-        for token in ["HelixAuth.requireAuth", "btnLogout", "login.html", "cloudbase.full.js"]
-    ) and all(
-        token in cloudbase_config
-        for token in ["HELIX_CLOUDBASE_CONFIG", "envId", "ap-shanghai"]
+        for token in ["HelixAuth.requireAuth", "btnLogout", "login.html"]
     )
     report["checks"].append(
         {
             "name": "login_and_registration",
             "passed": auth_ok,
-            "detail": "用户名密码注册、CloudBase 跨设备认证适配、登录门禁与会话",
+            "detail": "纯本地用户名密码注册、PBKDF2 哈希、登录门禁、会话与退出",
         }
     )
     if not auth_ok:
@@ -193,7 +180,6 @@ def main() -> int:
         ROOT / "evidence" / "总小结.md",
         ROOT.parent / "login.html",
         ROOT.parent / "auth.js",
-        ROOT.parent / "cloudbase-config.js",
     ]
     missing_deliverables = [
         str(path.relative_to(ROOT.parent)) for path in required_deliverables if not path.is_file()

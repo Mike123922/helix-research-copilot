@@ -1,33 +1,11 @@
 (function (global) {
   "use strict";
 
+  // 纯本地演示认证：不调用任何外部 API，账号仅保存在当前浏览器。
   const ACCOUNTS_KEY = "helix_accounts_v1";
   const SESSION_KEY = "helix_session_v1";
   const PBKDF2_ITERATIONS = 120000;
   const encoder = new TextEncoder();
-  let cloudbaseAuth = null;
-
-  function cloudConfig() {
-    return global.HELIX_CLOUDBASE_CONFIG || {};
-  }
-
-  function cloudEnabled() {
-    return Boolean(cloudConfig().envId && global.cloudbase);
-  }
-
-  function getCloudAuth() {
-    if (!cloudEnabled()) return null;
-    if (!cloudbaseAuth) {
-      const config = cloudConfig();
-      const app = global.cloudbase.init({
-        env: config.envId,
-        region: config.region || "ap-shanghai",
-        persistence: "local",
-      });
-      cloudbaseAuth = app.auth({ persistence: "local" });
-    }
-    return cloudbaseAuth;
-  }
 
   function bytesToBase64(bytes) {
     let binary = "";
@@ -103,24 +81,19 @@
     if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
       throw new Error("密码必须同时包含字母和数字。");
     }
-    return { cleanUsername };
+    return cleanUsername;
   }
 
   function publicAccount(account) {
     return {
       id: account.id,
       username: account.username,
-      email: account.email || "",
       createdAt: account.createdAt,
-      cloud: Boolean(account.cloud),
     };
   }
 
-  async function registerLocal({ username, password }) {
-    const { cleanUsername } = validateRegistration({
-      username,
-      password,
-    });
+  async function registerAccount({ username, password }) {
+    const cleanUsername = validateRegistration({ username, password });
     const accounts = readAccounts();
     if (
       accounts.some(
@@ -128,8 +101,9 @@
           account.username.toLowerCase() === cleanUsername.toLowerCase(),
       )
     ) {
-      throw new Error("该用户名已被注册。");
+      throw new Error("该用户名已被注册，请直接登录。");
     }
+
     const saltBytes = new Uint8Array(16);
     global.crypto.getRandomValues(saltBytes);
     const salt = bytesToBase64(saltBytes);
@@ -147,102 +121,23 @@
     return publicAccount(account);
   }
 
-  function cloudErrorMessage(error, fallback) {
-    const text = String(error?.message || error?.msg || error || "").toLowerCase();
-    if (/already|exist|registered|重复|已存在|已注册/.test(text)) {
-      return "该邮箱或账号已注册，请直接登录。";
-    }
-    if (/password|密码/.test(text)) return "密码不符合要求或输入错误。";
-    if (/code|otp|验证码/.test(text)) return "验证码无效或已过期，请重新获取。";
-    if (/captcha|验证/.test(text)) return "需要完成安全验证，请刷新页面后重试。";
-    return fallback;
-  }
-
-  function normalizeCloudUser(user, auth) {
-    const source = user || auth?.currentUser;
-    if (!source) return null;
-    const metadata = source.user_metadata || {};
-    const email = source.email || metadata.email || "";
-    return publicAccount({
-      id: source.id || source.uid || metadata.uid || email,
-      username:
-        metadata.name ||
-        metadata.username ||
-        metadata.nickName ||
-        (email ? email.split("@")[0] : "云用户"),
-      email,
-      createdAt: source.created_at || source.createdAt || new Date().toISOString(),
-      cloud: true,
-    });
-  }
-
-  async function registerCloud({ username, password }) {
-    const { cleanUsername } = validateRegistration({
-      username,
-      password,
-    });
-    const auth = getCloudAuth();
-    const result = await auth.signUp({
-      username: cleanUsername,
-      password,
-    });
-    if (result.error) {
-      throw new Error(
-        cloudErrorMessage(result.error, "注册失败，请稍后重试或直接登录。"),
-      );
-    }
-    if (result.data?.session && result.data?.user) {
-      return normalizeCloudUser(result.data.user, auth);
-    }
-    throw new Error(
-      "当前 CloudBase 环境仍要求邮箱或短信验证。请在控制台启用用户名密码登录后重试。",
-    );
-  }
-
-  async function registerAccount(params) {
-    if (!cloudEnabled()) return registerLocal(params);
-    return registerCloud(params);
-  }
-
-  async function authenticateLocal(identifier, password) {
+  async function authenticate(identifier, password) {
     const query = String(identifier || "").trim().toLowerCase();
     const account = readAccounts().find(
-      (item) =>
-        item.username.toLowerCase() === query || item.email === query,
+      (item) => item.username.toLowerCase() === query,
     );
-    if (!account) throw new Error("账号或密码错误。");
+    if (!account) throw new Error("用户名或密码错误。");
     const candidateHash = await derivePassword(String(password || ""), account.salt);
     if (!equalStrings(candidateHash, account.passwordHash)) {
-      throw new Error("账号或密码错误。");
+      throw new Error("用户名或密码错误。");
     }
     return publicAccount(account);
-  }
-
-  async function authenticateCloud(identifier, password) {
-    const query = String(identifier || "").trim().toLowerCase();
-    const auth = getCloudAuth();
-    const result = await auth.signInWithPassword({ username: query, password });
-    if (result.error) {
-      throw new Error(
-        cloudErrorMessage(result.error, "登录失败，请检查账号和密码。"),
-      );
-    }
-    const user = normalizeCloudUser(result.data?.user, auth);
-    if (!user) throw new Error("登录成功，但未能读取用户信息，请重试。");
-    return user;
-  }
-
-  async function authenticate(identifier, password) {
-    if (!cloudEnabled()) return authenticateLocal(identifier, password);
-    return authenticateCloud(identifier, password);
   }
 
   async function setSession(user) {
     const session = {
       userId: user.id,
       username: user.username,
-      email: user.email,
-      cloud: Boolean(user.cloud),
       loginAt: new Date().toISOString(),
     };
     global.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -250,22 +145,6 @@
   }
 
   async function getCurrentUser() {
-    if (cloudEnabled()) {
-      const auth = getCloudAuth();
-      try {
-        const sessionResult = await auth.getSession();
-        if (sessionResult?.error || !sessionResult?.data?.session) return null;
-        let user = sessionResult.data.session.user;
-        if (!user) {
-          const userResult = await auth.getCurrentUser();
-          if (userResult?.error) return null;
-          user = userResult?.data?.user;
-        }
-        return normalizeCloudUser(user, auth);
-      } catch {
-        return null;
-      }
-    }
     try {
       const session = JSON.parse(
         global.sessionStorage.getItem(SESSION_KEY) || "null",
@@ -279,13 +158,6 @@
   }
 
   async function logout() {
-    if (cloudEnabled()) {
-      try {
-        await getCloudAuth().signOut();
-      } catch {
-        // 即使网络退出失败，也清除本地界面会话并回到登录页。
-      }
-    }
     global.sessionStorage.removeItem(SESSION_KEY);
   }
 
@@ -304,7 +176,7 @@
   global.HelixAuth = {
     accountsKey: ACCOUNTS_KEY,
     sessionKey: SESSION_KEY,
-    authMode: () => (cloudEnabled() ? "cloudbase" : "local"),
+    authMode: () => "local",
     registerAccount,
     authenticate,
     setSession,

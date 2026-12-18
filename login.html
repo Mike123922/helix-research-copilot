@@ -62,7 +62,7 @@
           <div><h1>Helix Capital</h1><p>Research Copilot · MVP</p></div>
         </div>
         <h2>先注册账号，再进入财务研究演示</h2>
-        <p>只使用用户名和密码注册登录，不接入微信或邮箱验证码。登录后可体验三任务交付、六框架知识中心、带来源问答、引用核验与审批兜底。</p>
+        <p>只使用用户名和密码注册登录，不接微信、不需要邮箱验证码，也不调用任何外部 API。登录后可体验三任务交付、六框架知识中心、带来源问答、引用核验与审批兜底。</p>
         <ul class="feature-list">
           <li><b>01</b><span>三任务：资料问答、研究底稿、合规自检</span></li>
           <li><b>02</b><span>六框架：LangChain、LangGraph、LlamaIndex、CrewAI、Dify、LiteLLM</span></li>
@@ -113,12 +113,10 @@
         <button class="submit" id="registerSubmit" type="submit">注册并进入项目</button>
       </form>
 
-      <div class="notice" id="authModeNotice">正在检测认证服务…</div>
+      <div class="notice" id="authModeNotice">本地演示模式：账号保存在当前浏览器，不调用任何外部 API。老师创建用户名和密码后即可登录测试。</div>
     </section>
   </main>
 
-  <script src="cloudbase-config.js"></script>
-  <script src="https://static.cloudbase.net/cloudbase-js-sdk/3.11.4/cloudbase.full.js"></script>
   <script src="auth.js"></script>
   <script>
     (function () {
@@ -154,11 +152,6 @@
 
       tabLogin.addEventListener("click", () => switchMode("login"));
       tabRegister.addEventListener("click", () => switchMode("register"));
-
-      const cloudMode = window.HelixAuth.authMode() === "cloudbase";
-      document.getElementById("authModeNotice").textContent = cloudMode
-        ? "跨设备同步已启用：账号由腾讯云开发保存，在其他设备使用同一用户名和密码登录即可。"
-        : "当前为本地演示模式：账号只保存在当前浏览器。请先在 cloudbase-config.js 填入腾讯云开发环境 ID，才能启用跨设备同步。";
 
       window.HelixAuth.getCurrentUser().then((user) => {
         if (user) window.location.replace("index.html");
