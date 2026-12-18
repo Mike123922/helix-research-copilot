@@ -62,7 +62,7 @@
           <div><h1>Helix Capital</h1><p>Research Copilot · MVP</p></div>
         </div>
         <h2>先注册账号，再进入财务研究演示</h2>
-        <p>登录后可体验三任务交付、六框架知识中心、带来源问答、引用核验与审批兜底。</p>
+        <p>只使用用户名和密码注册登录，不接入微信或邮箱验证码。登录后可体验三任务交付、六框架知识中心、带来源问答、引用核验与审批兜底。</p>
         <ul class="feature-list">
           <li><b>01</b><span>三任务：资料问答、研究底稿、合规自检</span></li>
           <li><b>02</b><span>六框架：LangChain、LangGraph、LlamaIndex、CrewAI、Dify、LiteLLM</span></li>
@@ -80,11 +80,11 @@
 
       <form class="form active" id="loginForm" novalidate>
         <h2>欢迎回来</h2>
-        <p>使用已注册的用户名或邮箱登录项目。</p>
+        <p>使用已注册的用户名和密码登录项目。</p>
         <div class="message" id="loginMessage" role="alert"></div>
         <div class="field">
-          <label for="loginIdentifier" id="loginIdentifierLabel">用户名或邮箱</label>
-          <input id="loginIdentifier" name="identifier" autocomplete="username" placeholder="例如：teacher 或 teacher@example.com">
+          <label for="loginIdentifier" id="loginIdentifierLabel">用户名</label>
+          <input id="loginIdentifier" name="identifier" autocomplete="username" placeholder="例如：teacher">
         </div>
         <div class="field">
           <label for="loginPassword">密码</label>
@@ -102,10 +102,6 @@
           <input id="registerUsername" name="username" autocomplete="username" placeholder="3–20 位中文、字母、数字、_ 或 -">
         </div>
         <div class="field">
-          <label for="registerEmail">邮箱</label>
-          <input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="name@example.com">
-        </div>
-        <div class="field">
           <label for="registerPassword">密码</label>
           <input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="至少 8 位，包含字母和数字">
           <div class="hint">密码会使用 PBKDF2 加盐哈希保存在当前浏览器，不保存明文。</div>
@@ -113,11 +109,6 @@
         <div class="field">
           <label for="registerConfirm">确认密码</label>
           <input id="registerConfirm" name="confirm" type="password" autocomplete="new-password" placeholder="再次输入密码">
-        </div>
-        <div class="field" id="registerCodeField" hidden>
-          <label for="registerCode">邮箱验证码</label>
-          <input id="registerCode" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="输入邮箱收到的数字验证码">
-          <div class="hint">验证完成后会自动登录并进入项目。</div>
         </div>
         <button class="submit" id="registerSubmit" type="submit">注册并进入项目</button>
       </form>
@@ -138,9 +129,6 @@
       const tabRegister = document.getElementById("tabRegister");
       const loginMessage = document.getElementById("loginMessage");
       const registerMessage = document.getElementById("registerMessage");
-      const registerCodeField = document.getElementById("registerCodeField");
-      const registerCode = document.getElementById("registerCode");
-      let pendingVerification = false;
 
       function showMessage(element, text, type) {
         element.textContent = text;
@@ -162,9 +150,6 @@
         tabRegister.setAttribute("aria-selected", String(!login));
         clearMessage(loginMessage);
         clearMessage(registerMessage);
-        pendingVerification = false;
-        registerCodeField.hidden = true;
-        registerCode.value = "";
       }
 
       tabLogin.addEventListener("click", () => switchMode("login"));
@@ -172,12 +157,8 @@
 
       const cloudMode = window.HelixAuth.authMode() === "cloudbase";
       document.getElementById("authModeNotice").textContent = cloudMode
-        ? "跨设备同步已启用：账号由腾讯云开发认证服务保存，可在其他设备使用同一邮箱和密码登录。"
+        ? "跨设备同步已启用：账号由腾讯云开发保存，在其他设备使用同一用户名和密码登录即可。"
         : "当前为本地演示模式：账号只保存在当前浏览器。请先在 cloudbase-config.js 填入腾讯云开发环境 ID，才能启用跨设备同步。";
-      if (cloudMode) {
-        document.getElementById("loginIdentifierLabel").textContent = "邮箱";
-        document.getElementById("loginIdentifier").placeholder = "name@example.com";
-      }
 
       window.HelixAuth.getCurrentUser().then((user) => {
         if (user) window.location.replace("index.html");
@@ -211,39 +192,18 @@
       registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         clearMessage(registerMessage);
-        const verifying = pendingVerification;
         const username = document.getElementById("registerUsername").value.trim();
-        const email = document.getElementById("registerEmail").value.trim();
         const password = document.getElementById("registerPassword").value;
         const confirm = document.getElementById("registerConfirm").value;
-        const code = registerCode.value.trim();
-        if (!verifying && password !== confirm) {
+        if (password !== confirm) {
           showMessage(registerMessage, "两次输入的密码不一致。", "error");
           return;
         }
         const button = document.getElementById("registerSubmit");
         button.disabled = true;
-        button.textContent = verifying ? "正在验证邮箱…" : "正在创建账号…";
+        button.textContent = "正在创建账号…";
         try {
-          if (verifying) {
-            const verifiedUser = await window.HelixAuth.verifyRegistration(code);
-            await window.HelixAuth.setSession(verifiedUser);
-            showMessage(registerMessage, "邮箱验证成功，正在进入项目…", "ok");
-            window.location.replace("index.html");
-            return;
-          }
-          const user = await window.HelixAuth.registerAccount({ username, email, password });
-          if (user.requiresVerification) {
-            pendingVerification = true;
-            registerCodeField.hidden = false;
-            registerCode.focus();
-            showMessage(
-              registerMessage,
-              `验证码已发送至 ${user.email}，请输入邮箱验证码完成注册。`,
-              "ok",
-            );
-            return;
-          }
+          const user = await window.HelixAuth.registerAccount({ username, password });
           await window.HelixAuth.setSession(user);
           showMessage(registerMessage, "注册成功，正在进入项目…", "ok");
           window.location.replace("index.html");
@@ -251,7 +211,7 @@
           showMessage(registerMessage, error.message || "注册失败，请重试。", "error");
         } finally {
           button.disabled = false;
-          button.textContent = pendingVerification ? "验证邮箱并登录" : "注册并进入项目";
+          button.textContent = "注册并进入项目";
         }
       });
     })();

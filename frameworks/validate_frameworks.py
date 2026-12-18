@@ -109,7 +109,6 @@ def main() -> int:
             "HELIX_CLOUDBASE_CONFIG",
             "signInWithPassword",
             "getSession",
-            "verifyRegistration",
         ]
     ) and all(
         token in login_html
@@ -125,7 +124,7 @@ def main() -> int:
         {
             "name": "login_and_registration",
             "passed": auth_ok,
-            "detail": "本地演示注册、CloudBase 跨设备认证适配、邮箱验证、登录门禁与会话",
+            "detail": "用户名密码注册、CloudBase 跨设备认证适配、登录门禁与会话",
         }
     )
     if not auth_ok:

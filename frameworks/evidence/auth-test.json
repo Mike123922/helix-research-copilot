@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T04:14:58.367Z",
+  "generated_at": "2026-12-18T04:19:42.790Z",
   "algorithm": "PBKDF2-SHA256",
   "storage": "localStorage demo fallback + CloudBase cross-device adapter",
   "checks": [
@@ -11,7 +11,7 @@
     {
       "name": "register",
       "passed": true,
-      "detail": "teacher@example.com"
+      "detail": "teacher"
     },
     {
       "name": "password_is_not_stored_plaintext",
@@ -29,14 +29,14 @@
       "detail": "generic error"
     },
     {
-      "name": "login_with_email",
+      "name": "login_with_username",
       "passed": true,
-      "detail": "teacher@example.com"
+      "detail": "teacher"
     },
     {
       "name": "session_restores_user",
       "passed": true,
-      "detail": "c84ba313-d596-4690-b9c0-ac14aba9d9f8"
+      "detail": "05254b40-3b9a-41da-a20c-54bd84208860"
     },
     {
       "name": "logout_clears_session",
@@ -51,12 +51,12 @@
     {
       "name": "cloudbase_register",
       "passed": true,
-      "detail": "{\"env\":\"test-env-id\",\"email\":\"cloudteacher@example.com\",\"name\":\"cloudteacher\"}"
+      "detail": "{\"env\":\"test-env-id\",\"username\":\"cloudteacher\"}"
     },
     {
       "name": "cloudbase_login",
       "passed": true,
-      "detail": "cloudteacher@example.com"
+      "detail": "cloudteacher"
     },
     {
       "name": "cloudbase_session_restore",

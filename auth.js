@@ -6,7 +6,6 @@
   const PBKDF2_ITERATIONS = 120000;
   const encoder = new TextEncoder();
   let cloudbaseAuth = null;
-  let pendingVerifyOtp = null;
 
   function cloudConfig() {
     return global.HELIX_CLOUDBASE_CONFIG || {};
@@ -93,14 +92,10 @@
     return difference === 0;
   }
 
-  function validateRegistration({ username, email, password }) {
+  function validateRegistration({ username, password }) {
     const cleanUsername = String(username || "").trim();
-    const cleanEmail = String(email || "").trim().toLowerCase();
     if (!/^[\u4e00-\u9fa5A-Za-z0-9_-]{3,20}$/.test(cleanUsername)) {
       throw new Error("用户名需为 3–20 位中文、字母、数字、下划线或短横线。");
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-      throw new Error("请输入有效的邮箱地址。");
     }
     if (String(password || "").length < 8) {
       throw new Error("密码至少需要 8 位。");
@@ -108,23 +103,22 @@
     if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
       throw new Error("密码必须同时包含字母和数字。");
     }
-    return { cleanUsername, cleanEmail };
+    return { cleanUsername };
   }
 
   function publicAccount(account) {
     return {
       id: account.id,
       username: account.username,
-      email: account.email,
+      email: account.email || "",
       createdAt: account.createdAt,
       cloud: Boolean(account.cloud),
     };
   }
 
-  async function registerLocal({ username, email, password }) {
-    const { cleanUsername, cleanEmail } = validateRegistration({
+  async function registerLocal({ username, password }) {
+    const { cleanUsername } = validateRegistration({
       username,
-      email,
       password,
     });
     const accounts = readAccounts();
@@ -136,10 +130,6 @@
     ) {
       throw new Error("该用户名已被注册。");
     }
-    if (accounts.some((account) => account.email === cleanEmail)) {
-      throw new Error("该邮箱已被注册。");
-    }
-
     const saltBytes = new Uint8Array(16);
     global.crypto.getRandomValues(saltBytes);
     const salt = bytesToBase64(saltBytes);
@@ -147,7 +137,6 @@
     const account = {
       id: randomId(),
       username: cleanUsername,
-      email: cleanEmail,
       salt,
       passwordHash,
       iterations: PBKDF2_ITERATIONS,
@@ -187,17 +176,15 @@
     });
   }
 
-  async function registerCloud({ username, email, password }) {
-    const { cleanUsername, cleanEmail } = validateRegistration({
+  async function registerCloud({ username, password }) {
+    const { cleanUsername } = validateRegistration({
       username,
-      email,
       password,
     });
     const auth = getCloudAuth();
     const result = await auth.signUp({
-      email: cleanEmail,
+      username: cleanUsername,
       password,
-      name: cleanUsername,
     });
     if (result.error) {
       throw new Error(
@@ -207,44 +194,14 @@
     if (result.data?.session && result.data?.user) {
       return normalizeCloudUser(result.data.user, auth);
     }
-    if (typeof result.data?.verifyOtp === "function") {
-      pendingVerifyOtp = result.data.verifyOtp;
-      return {
-        requiresVerification: true,
-        email: cleanEmail,
-        username: cleanUsername,
-        cloud: true,
-      };
-    }
-    return {
-      requiresVerification: true,
-      email: cleanEmail,
-      username: cleanUsername,
-      cloud: true,
-    };
+    throw new Error(
+      "当前 CloudBase 环境仍要求邮箱或短信验证。请在控制台启用用户名密码登录后重试。",
+    );
   }
 
   async function registerAccount(params) {
     if (!cloudEnabled()) return registerLocal(params);
     return registerCloud(params);
-  }
-
-  async function verifyRegistration(code) {
-    if (!cloudEnabled()) throw new Error("当前为本地演示模式，无需邮箱验证码。");
-    if (!pendingVerifyOtp) throw new Error("请先提交注册信息获取验证码。");
-    const token = String(code || "").trim();
-    if (!/^\d{4,8}$/.test(token)) throw new Error("请输入邮箱收到的数字验证码。");
-    const result = await pendingVerifyOtp({ token });
-    if (result.error) {
-      throw new Error(
-        cloudErrorMessage(result.error, "验证失败，请检查验证码后重试。"),
-      );
-    }
-    pendingVerifyOtp = null;
-    const auth = getCloudAuth();
-    const user = normalizeCloudUser(result.data?.user, auth);
-    if (!user) throw new Error("验证成功，但未能读取用户信息，请直接登录。");
-    return user;
   }
 
   async function authenticateLocal(identifier, password) {
@@ -264,10 +221,7 @@
   async function authenticateCloud(identifier, password) {
     const query = String(identifier || "").trim().toLowerCase();
     const auth = getCloudAuth();
-    const credentials = query.includes("@")
-      ? { email: query, password }
-      : { username: query, password };
-    const result = await auth.signInWithPassword(credentials);
+    const result = await auth.signInWithPassword({ username: query, password });
     if (result.error) {
       throw new Error(
         cloudErrorMessage(result.error, "登录失败，请检查账号和密码。"),
@@ -352,7 +306,6 @@
     sessionKey: SESSION_KEY,
     authMode: () => (cloudEnabled() ? "cloudbase" : "local"),
     registerAccount,
-    verifyRegistration,
     authenticate,
     setSession,
     getCurrentUser,

@@ -56,10 +56,9 @@ function check(name, passed, detail) {
 check("local_auth_mode", auth.authMode() === "local", auth.authMode());
 const registered = await auth.registerAccount({
   username: "teacher",
-  email: "teacher@example.com",
   password: "Helix2026",
 });
-check("register", registered.username === "teacher", registered.email);
+check("register", registered.username === "teacher", registered.username);
 
 const rawAccounts = localStorage.getItem(auth.accountsKey);
 check(
@@ -72,7 +71,6 @@ let duplicateBlocked = false;
 try {
   await auth.registerAccount({
     username: "TEACHER",
-    email: "other@example.com",
     password: "Another123",
   });
 } catch {
@@ -88,8 +86,8 @@ try {
 }
 check("wrong_password_blocked", wrongPasswordBlocked, "generic error");
 
-const loggedIn = await auth.authenticate("teacher@example.com", "Helix2026");
-check("login_with_email", loggedIn.username === "teacher", loggedIn.email);
+const loggedIn = await auth.authenticate("teacher", "Helix2026");
+check("login_with_username", loggedIn.username === "teacher", loggedIn.username);
 
 await auth.setSession(loggedIn);
 check(
@@ -167,31 +165,29 @@ check(
 );
 const cloudRegistered = await cloudAuthApi.registerAccount({
   username: "cloudteacher",
-  email: "cloudteacher@example.com",
   password: "Helix2026",
 });
 check(
   "cloudbase_register",
   cloudRegistered.cloud === true &&
     cloudCalls.init?.env === "test-env-id" &&
-    cloudCalls.signUp?.email === "cloudteacher@example.com" &&
-    cloudCalls.signUp?.name === "cloudteacher",
+    cloudCalls.signUp?.username === "cloudteacher" &&
+    cloudCalls.signUp?.password === "Helix2026",
   JSON.stringify({
     env: cloudCalls.init?.env,
-    email: cloudCalls.signUp?.email,
-    name: cloudCalls.signUp?.name,
+    username: cloudCalls.signUp?.username,
   }),
 );
 const cloudLoggedIn = await cloudAuthApi.authenticate(
-  "cloudteacher@example.com",
+  "cloudteacher",
   "Helix2026",
 );
 check(
   "cloudbase_login",
   cloudLoggedIn.cloud === true &&
-    cloudCalls.signIn?.email === "cloudteacher@example.com" &&
+    cloudCalls.signIn?.username === "cloudteacher" &&
     cloudCalls.signIn?.password === "Helix2026",
-  cloudCalls.signIn?.email,
+  cloudCalls.signIn?.username,
 );
 await cloudAuthApi.setSession(cloudLoggedIn);
 check(
