@@ -1,0 +1,25 @@
+{
+  "recorded_at": "2026-12-18T03:42:45.777Z",
+  "api_url": "http://127.0.0.1:4173/api/analyze",
+  "http_status": 200,
+  "wall_ms": 2714,
+  "request_id": "QA-20261218034243-7fb0f7",
+  "provider": "llama",
+  "model": "Qwen2.5-0.5B-Instruct-Q4_K_M (本地 llama.cpp)",
+  "model_duration_ms": 2681,
+  "question": "Q2 收入和同比增速分别是多少？",
+  "answer": "Q2 收入为128.4亿元，同比增速为18.3% [P-01]",
+  "sources": [
+    {
+      "id": "p1",
+      "tag": "P-01",
+      "title": "合并收入"
+    }
+  ],
+  "checks": {
+    "contains_128_4": true,
+    "contains_18_3": true,
+    "contains_citation": true,
+    "passed": true
+  }
+}

@@ -1,0 +1,7 @@
+框架,定位,代码行数,三任务覆盖,防编造控制,出处机制,验证证据,当前边界
+LangChain,通用代码框架 + 工具,71,资料问答/底稿/自检,工具查不到即未披露,工具返回[P-xx],frameworks/01_langchain/langchain_agent.py,在线推理需配置DEEPSEEK_API_KEY
+LangGraph,流程编排,142,检索/起草/审核/最终输出,审核回炉最多2次,审核节点检查编号和数字,frameworks/02_langgraph/langgraph_flow.py,在线推理需配置DEEPSEEK_API_KEY
+LlamaIndex,数据/RAG,58,RAG问答/底稿素材/未命中拒答,低命中不编造,source_nodes出处,frameworks/03_llamaindex/llamaindex_rag.py,首次运行需下载Embedding模型
+CrewAI,多智能体,101,研究员/撰稿员/合规审核员,审核员岗位与减员对照,事实清单带[P-xx],frameworks/04_crewai/crewai_team.py,在线推理需配置DEEPSEEK_API_KEY
+Dify,低代码平台,54,知识检索/LLM回复/边界提示,系统提示词约束未披露,knowledge-retrieval节点,frameworks/05_dify/dify_chatflow.yml,提供Chatflow配置草稿，需在Dify中配模型与知识库
+LiteLLM,模型网关,47,统一问答/统一底稿生成/统一模型治理,同一提示词与权限边界,模型输出按提示词标注来源,frameworks/06_litellm/litellm_demo.py,两模型切换需各自API Key

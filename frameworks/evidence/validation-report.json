@@ -1,0 +1,91 @@
+{
+  "generated_at": "2026-12-18T03:46:49.943085+00:00",
+  "scope": "静态结构、Python 语法、三任务材料、安全边界与提交文件存在性校验",
+  "not_claimed": [
+    "未在无 API Key 环境中假装执行 LangChain/LangGraph/LlamaIndex/CrewAI/Dify/LiteLLM 在线推理",
+    "本地真实模型调用证据与公网模型可用性状态分别单独保存"
+  ],
+  "checks": [
+    {
+      "name": "financial_sources",
+      "passed": true,
+      "detail": "材料数=6，红线数=4"
+    },
+    {
+      "name": "three_tasks_test_questions",
+      "passed": true,
+      "detail": "问题数=5，任务=['Task 01', 'Task 02', 'Task 03']"
+    },
+    {
+      "name": "LangChain",
+      "path": "01_langchain/langchain_agent.py",
+      "passed": true,
+      "exists": true,
+      "framework_import_or_schema": true,
+      "missing_tokens": [],
+      "syntax_error": null
+    },
+    {
+      "name": "LangGraph",
+      "path": "02_langgraph/langgraph_flow.py",
+      "passed": true,
+      "exists": true,
+      "framework_import_or_schema": true,
+      "missing_tokens": [],
+      "syntax_error": null
+    },
+    {
+      "name": "LlamaIndex",
+      "path": "03_llamaindex/llamaindex_rag.py",
+      "passed": true,
+      "exists": true,
+      "framework_import_or_schema": true,
+      "missing_tokens": [],
+      "syntax_error": null
+    },
+    {
+      "name": "CrewAI",
+      "path": "04_crewai/crewai_team.py",
+      "passed": true,
+      "exists": true,
+      "framework_import_or_schema": true,
+      "missing_tokens": [],
+      "syntax_error": null
+    },
+    {
+      "name": "Dify",
+      "path": "05_dify/dify_chatflow.yml",
+      "passed": true,
+      "exists": true,
+      "framework_import_or_schema": true,
+      "missing_tokens": [],
+      "syntax_error": null
+    },
+    {
+      "name": "LiteLLM",
+      "path": "06_litellm/litellm_demo.py",
+      "passed": true,
+      "exists": true,
+      "framework_import_or_schema": true,
+      "missing_tokens": [],
+      "syntax_error": null
+    },
+    {
+      "name": "no_committed_credentials",
+      "passed": true,
+      "detail": "未发现 .env 或疑似真实 API Key",
+      "credential_hits": []
+    },
+    {
+      "name": "required_deliverables",
+      "passed": true,
+      "missing": []
+    }
+  ],
+  "summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "failures": []
+  }
+}

@@ -9,3 +9,5 @@ dist/
 public/
 *.out
 *.err
+.env
+**/.env

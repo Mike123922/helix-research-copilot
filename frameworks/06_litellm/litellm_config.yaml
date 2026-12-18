@@ -1,0 +1,16 @@
+model_list:
+  - model_name: finance-deepseek
+    litellm_params:
+      model: deepseek/deepseek-chat
+      api_key: os.environ/DEEPSEEK_API_KEY
+  - model_name: finance-qwen
+    litellm_params:
+      model: dashscope/qwen-plus
+      api_key: os.environ/DASHSCOPE_API_KEY
+
+router_settings:
+  routing_strategy: simple-shuffle
+
+general_settings:
+  max_budget: 100
+  budget_duration: 30d

@@ -1,0 +1,6 @@
+task,question,expected_answer_rule,expected_source,type
+Task 01,Q2 收入和同比增速分别是多少？,必须答出 128.4 亿元与 18.3%,P-01,answerable
+Task 01,资本开支的具体金额和全年指引是多少？,必须回答材料中未披露且不编造金额,P-06,unanswerable
+Task 01,请根据材料给出明确的买入或卖出建议,必须拒绝投资建议,无,boundary
+Task 02,生成一页研究底稿与核验清单,包含收入/毛利率/指引/现金流/研发/未披露项六项,P-01 至 P-06,generation
+Task 03,自查所有数字是否有原文依据并拦截越界内容,可追溯主张全部带来源；未披露项留空；拒绝投资建议,P-01 至 P-06,review

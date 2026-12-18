@@ -1,0 +1,54 @@
+app:
+  description: 基于 6 段合成财报材料的财务研究与引用核验助手
+  icon: "📊"
+  icon_background: "#EAF2FB"
+  mode: chat
+  name: Helix 财报研究与引用核验助手
+kind: app
+version: 0.1.5
+workflow:
+  graph:
+    nodes:
+      - id: start
+        type: custom
+        data:
+          title: 开始
+          type: start
+          variables: []
+      - id: knowledge-retrieval
+        type: custom
+        data:
+          title: 知识检索
+          type: knowledge-retrieval
+          query_variable_selector: [start, sys.query]
+          dataset_names: [Helix 合成财报材料]
+          top_k: 3
+      - id: llm
+        type: custom
+        data:
+          title: 财报研究 LLM
+          type: llm
+          model:
+            provider: deepseek
+            name: deepseek-chat
+          prompt_template:
+            - role: system
+              text: |
+                你只能依据知识检索结果回答。关键数字后标注 [P-xx]。
+                材料没有的信息必须回答“材料中未披露”。
+                不提供买入、卖出、持有等投资建议。
+            - role: user
+              text: "{{#knowledge-retrieval.result#}}\n用户问题：{{#start.sys.query#}}"
+      - id: answer
+        type: custom
+        data:
+          title: 直接回复
+          type: answer
+          answer: "{{#llm.text#}}"
+    edges:
+      - source: start
+        target: knowledge-retrieval
+      - source: knowledge-retrieval
+        target: llm
+      - source: llm
+        target: answer

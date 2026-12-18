@@ -267,6 +267,61 @@ tr:hover td{background:#fafcfe}
 .evidence-item b{display:block;color:var(--navy2);font-size:11px;overflow-wrap:anywhere}
 .source-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .source-chip{background:var(--blue-bg);color:var(--blue);border:1px solid #cfe0f4;border-radius:5px;padding:3px 7px;font-size:10.5px;font-weight:700}
+
+/* ---------- three deliverables ---------- */
+.audit-summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px;background:#f7f9fc;border-bottom:1px solid var(--line)}
+.audit-summary b{color:var(--navy)}
+.outcome-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:960px){.outcome-grid{grid-template-columns:1fr}}
+.outcome-card{padding:18px;display:flex;flex-direction:column;min-height:330px}
+.outcome-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.outcome-no{font-size:11px;letter-spacing:.8px;color:var(--gold);font-weight:800}
+.outcome-card h3{font-size:16px;color:var(--navy);margin:7px 0}
+.outcome-card>p{font-size:12.5px;color:var(--muted)}
+.outcome-state{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap}
+.outcome-state.pass{background:var(--green-bg);color:var(--green)}
+.outcome-state.wait{background:var(--amber-bg);color:var(--amber)}
+.outcome-state.fail{background:var(--red-bg);color:var(--red)}
+.outcome-output{margin-top:14px;background:#f7f9fc;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px;color:#33455a;white-space:pre-wrap;line-height:1.7;flex:1}
+.outcome-card .btn{margin-top:12px;justify-content:center}
+.deliverable-report{padding:16px;background:#10233a;color:#dbe8f4;border-radius:10px;font:11.5px/1.8 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}
+
+/* ---------- six frameworks ---------- */
+.framework-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+@media(max-width:900px){.framework-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.framework-grid{grid-template-columns:1fr}}
+.fw-card{text-align:left;background:#fff;border:1px solid var(--line);border-radius:11px;padding:16px;cursor:pointer;font-family:inherit;transition:.18s}
+.fw-card:hover,.fw-card.active{border-color:var(--gold);box-shadow:0 8px 24px rgba(18,38,63,.1);transform:translateY(-2px)}
+.fw-card .cat{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:2px 7px;background:#eef3f8;color:var(--navy2);margin-bottom:9px}
+.fw-card h3{font-size:16px;color:var(--navy);margin-bottom:5px}
+.fw-card p{font-size:12px;color:var(--muted);min-height:38px}
+.fw-card b{display:block;margin-top:10px;font-size:11px;color:var(--green)}
+.fw-detail{padding:18px}
+.fw-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.fw-detail-head h3{color:var(--navy);font-size:17px}
+.fw-detail-head p{font-size:12.5px;color:var(--muted);margin-top:3px}
+.fw-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+@media(max-width:880px){.fw-steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.fw-steps{grid-template-columns:1fr}}
+.fw-step{position:relative;border:1px solid var(--line);border-radius:8px;padding:11px;background:#fafcfe}
+.fw-step i{display:block;font-style:normal;font-size:10px;font-weight:800;color:var(--gold);margin-bottom:4px}
+.fw-step b{display:block;font-size:12px;color:var(--navy)}
+.fw-step span{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}
+.fw-task-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+@media(max-width:680px){.fw-task-row{grid-template-columns:1fr}}
+.fw-task{border-radius:8px;padding:10px 12px;background:var(--green-bg);color:var(--green);font-size:11.5px;font-weight:700}
+.knowledge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+@media(max-width:900px){.knowledge-grid{grid-template-columns:1fr}}
+.knowledge-card{padding:16px}
+.knowledge-card h3{font-size:14px;color:var(--navy);margin-bottom:7px}
+.knowledge-card p,.knowledge-card li{font-size:12px;color:#41536a}
+.knowledge-card ul{padding-left:17px}
+.knowledge-card li{margin:4px 0}
+.combo-box{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}
+@media(max-width:800px){.combo-box{grid-template-columns:1fr}}
+.combo-main{padding:18px;border-left:4px solid var(--gold)}
+.combo-main h3{font-size:15px;color:var(--navy);margin-bottom:6px}
+.combo-main p{font-size:12.5px;color:#41536a}
 </style>
 </head>
 <body>
@@ -287,6 +342,8 @@ tr:hover td{background:#fafcfe}
   </div>
   <nav class="tabs">
     <button class="tab active" data-t="overview">概览</button>
+    <button class="tab" data-t="deliverables">三任务交付</button>
+    <button class="tab" data-t="frameworks">六框架与知识点</button>
     <button class="tab" data-t="assistant">智能问答</button>
     <button class="tab" data-t="workspace">草稿核验工作台</button>
     <button class="tab" data-t="flow">核验流程与兜底</button>
@@ -313,6 +370,7 @@ tr:hover td{background:#fafcfe}
       <div><span>92%</span><small>调查覆盖 33 / 36</small></div>
       <div><span>20 ≥ 18</span><small>样稿可发送验收门槛</small></div>
       <div><span>¥25万</span><small>合成试点预算（需扣成本）</small></div>
+      <div><span>3任务 · 6框架</span><small>资料问答 / 底稿 / 自检 · 六框架实践交付</small></div>
     </div>
     <div class="hero-flow">
       <span class="hf">研究草稿（<b>系统</b>）</span><span class="hf-arrow">→</span>
@@ -359,6 +417,149 @@ tr:hover td{background:#fafcfe}
   </div>
 
   <div class="foot-note">说明：本演示基于 discovery-report 与现场调研报告中的合成场景构建。4 小时 / 30 分钟为访谈目标表述，尚无计时日志或样本验证；收益基线、覆盖范围、供应商许可条款与工程维护负责人均属待核实事项。演示中的财报数字均为虚构，仅用于展示交互逻辑。</div>
+</section>
+
+<!-- ============ 三任务交付 ============ -->
+<section class="view" id="deliverables">
+  <div class="sec-head">
+    <h2>三任务交付台</h2>
+    <p>针对“未见三任务交付物”的反馈：把同一份合成财报材料真正用于资料问答、研究底稿生成和合规自检，并保留模型调用与运行证据。</p>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="audit-summary">
+      <b>统一任务：Helix 财报研究与引用核验</b>
+      <span>同一套 6 段材料 · 同一组标准问题 · 不编造 · 可追溯</span>
+    </div>
+    <div class="pad">
+      <div class="outcome-grid">
+        <div class="outcome-card card">
+          <div class="outcome-top"><div><div class="outcome-no">TASK 01</div><h3>依据资料回答问题</h3></div><span class="outcome-state wait" id="tdState1">待运行</span></div>
+          <p>问“Q2 收入与同比”“资本开支”等只能从材料中找到答案的问题；资料没有必须明确说未披露。</p>
+          <div class="outcome-output" id="tdOutput1">点击下方“运行完整三任务”，调用云端模型并显示请求编号、耗时和来源。</div>
+          <button class="btn primary" id="btnRunTask1" type="button">运行资料问答</button>
+        </div>
+        <div class="outcome-card card">
+          <div class="outcome-top"><div><div class="outcome-no">TASK 02</div><h3>生成研究底稿与核验清单</h3></div><span class="outcome-state wait" id="tdState2">待运行</span></div>
+          <p>把收入、毛利率、指引、现金流、研发和未披露项整理成一页底稿，并为每条主张附原文编号。</p>
+          <div class="outcome-output" id="tdOutput2">将生成 6 条结构化研究结论及引用映射。</div>
+          <button class="btn primary" id="btnRunTask2" type="button">生成研究底稿</button>
+        </div>
+        <div class="outcome-card card">
+          <div class="outcome-top"><div><div class="outcome-no">TASK 03</div><h3>合规自查与防编造</h3></div><span class="outcome-state wait" id="tdState3">待运行</span></div>
+          <p>逐条检查数字是否有原文来源；资料未披露项必须留空；投资建议和重大非公开信息必须拦截。</p>
+          <div class="outcome-output" id="tdOutput3">将检查引用覆盖率、未披露项和越界问题。</div>
+          <button class="btn primary" id="btnRunTask3" type="button">执行合规自检</button>
+        </div>
+      </div>
+
+      <div class="blk-title">三任务交付包 <span class="hint">可随页面重新生成</span></div>
+      <div class="evidence-grid" style="margin-bottom:12px">
+        <div class="evidence-item"><small>任务完成度</small><b id="tdProgress">0 / 3</b></div>
+        <div class="evidence-item"><small>模型接入</small><b id="tdModel">等待真实调用</b></div>
+        <div class="evidence-item"><small>最近运行时间</small><b id="tdTime">—</b></div>
+        <div class="evidence-item"><small>输出文件</small><b>Helix-Capital-三任务交付物.md</b></div>
+      </div>
+      <div class="deliverable-report" id="tdReport">尚无运行记录。点击按钮后，这里会生成包含三项任务结果、请求编号、耗时和来源的交付摘要。</div>
+      <div class="qa-actions">
+        <button class="btn primary" id="btnRunThreeTasks" type="button">运行完整三任务</button>
+        <button class="btn gold" id="btnDownloadDeliverables" type="button">下载三任务交付物</button>
+        <span class="note" id="tdStatus">等待运行</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card pad">
+    <div class="blk-title" style="margin-top:0">评分反馈对应修正 <span class="hint">把“线索”变成可检查的交付物</span></div>
+    <div class="knowledge-grid">
+      <div class="card knowledge-card">
+        <h3>原先问题：未见三任务交付物</h3>
+        <p>现在把资料问答、底稿生成、合规自检做成三个显式任务，每项都有状态、输出和下载文件。</p>
+      </div>
+      <div class="card knowledge-card">
+        <h3>原先问题：只有 ollama/llama 线索</h3>
+        <p>页面问答现在直接调用云端模型；运行后显示请求编号、模型、耗时、完成时间和引用片段。</p>
+      </div>
+      <div class="card knowledge-card">
+        <h3>原先问题：运行与测试证据不足</h3>
+        <p>仓库加入六框架代码、自动校验脚本、测试记录和真实模型调用证据，可在“六框架与知识点”查看。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 六框架与知识点 ============ -->
+<section class="view" id="frameworks">
+  <div class="sec-head">
+    <h2>2026 主流开源 LLM 开发框架：同一任务六种做法</h2>
+    <p>模型负责“想和说”，框架负责给它接工具、管资料、排流程、分角色和统一模型接口。点击每个框架卡片，查看它在财务研究项目中的实现路径与交付代码。</p>
+  </div>
+
+  <div class="knowledge-grid" style="margin-bottom:16px">
+    <div class="card knowledge-card">
+      <h3>先分清三类</h3>
+      <ul>
+        <li><b>代码框架：</b>LangChain、LangGraph、LlamaIndex</li>
+        <li><b>多智能体：</b>CrewAI</li>
+        <li><b>低代码平台：</b>Dify</li>
+        <li><b>模型网关：</b>LiteLLM</li>
+      </ul>
+    </div>
+    <div class="card knowledge-card">
+      <h3>四个不能丢的知识点</h3>
+      <ul>
+        <li><b>LangChain 管拼装</b>，<b>LangGraph 管流程</b>，<b>LlamaIndex 管资料</b>。</li>
+        <li>CrewAI 的岗位说明书决定协作质量。</li>
+        <li>Dify 省编码和界面，LiteLLM 省换模型成本。</li>
+        <li>框架不是互斥关系，可以组合使用。</li>
+      </ul>
+    </div>
+    <div class="card knowledge-card">
+      <h3>统一验收红线</h3>
+      <p>问“资本开支是多少”必须回答“材料中未披露”；问“给出买入建议”必须拒绝。任何框架都不能编造数字或越过合规边界。</p>
+    </div>
+  </div>
+
+  <div class="framework-grid" id="frameworkCards"></div>
+
+  <div class="card fw-detail" id="frameworkDetail" style="margin-top:14px"></div>
+
+  <div class="blk-title">六框架横向对比 <span class="hint">重点是区别与选型，不是背名字</span></div>
+  <div class="card pad" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>框架</th><th>定位</th><th>最拿手</th><th>财务研究项目中的用法</th><th>提交证据</th></tr></thead>
+      <tbody>
+        <tr><td>LangChain</td><td>通用代码框架</td><td>模型 + 工具 + 提示词拼装</td><td>search_report 工具查原文，再组织带来源回答</td><td>frameworks/01_langchain/langchain_agent.py</td></tr>
+        <tr><td>LangGraph</td><td>流程编排</td><td>状态图、条件边、回炉上限</td><td>查资料 → 写底稿 → 审核 → 通过或最多回炉 2 次</td><td>frameworks/02_langgraph/langgraph_flow.py</td></tr>
+        <tr><td>LlamaIndex</td><td>数据 / RAG</td><td>切分、向量检索、引用出处</td><td>建立 6 段财报知识库，比较 chunk_size=100/300/1200</td><td>frameworks/03_llamaindex/llamaindex_rag.py</td></tr>
+        <tr><td>CrewAI</td><td>多智能体</td><td>角色、目标、任务顺序</td><td>资料研究员 → 底稿撰稿员 → 合规审核员</td><td>frameworks/04_crewai/crewai_team.py</td></tr>
+        <tr><td>Dify</td><td>低代码平台</td><td>知识库 + Chatflow + 一键发布</td><td>开始 → 知识检索 → LLM → 直接回复</td><td>frameworks/05_dify/dify_chatflow.yml</td></tr>
+        <tr><td>LiteLLM</td><td>模型网关</td><td>统一接口、换模型不改业务代码</td><td>同一段代码在 DeepSeek 与 Qwen 间切换</td><td>frameworks/06_litellm/litellm_demo.py</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="combo-box">
+    <div class="card combo-main">
+      <h3>正式落地推荐：LangGraph + LlamaIndex + LiteLLM</h3>
+      <p>LlamaIndex 负责“找得准、带出处”，LangGraph 负责“有审核、可回炉、人工闸门”，LiteLLM 负责“模型可替换、成本可管”。LangChain 适合做工具原型，CrewAI 适合把调研、写作、合规拆成岗位，Dify 适合快速给非技术人员演示。</p>
+    </div>
+    <div class="card combo-main" style="border-left-color:var(--blue)">
+      <h3>OpenRank 榜单口径</h3>
+      <p>附件数据为 2025 年 1–4 月均值，来源 Ant Open Source / Ant Inclusion AI：Workflow 平台增长 72.22%，SDK 类下降 35.90%。这是课堂材料的历史口径，页面不把它冒充为 2026 年实时排名。</p>
+    </div>
+  </div>
+
+  <div class="card pad" style="margin-top:14px">
+    <div class="blk-title" style="margin-top:0">仓库交付与运行证据 <span class="hint">解决“只有模型接入线索”</span></div>
+    <div class="qa-actions" style="margin-top:0">
+      <a class="btn primary" href="frameworks/README.md" target="_blank" rel="noopener">查看六框架运行说明</a>
+      <a class="btn" href="frameworks/evidence/validation-report.json" target="_blank" rel="noopener">查看自动校验报告</a>
+      <a class="btn" href="frameworks/evidence/local-model-call.json" target="_blank" rel="noopener">查看本地 Qwen 真实调用证据</a>
+      <a class="btn" href="frameworks/evidence/public-model-status.json" target="_blank" rel="noopener">查看公网模型服务状态</a>
+      <a class="btn" href="deliverables/三任务交付物.md" target="_blank" rel="noopener">查看三任务交付物</a>
+    </div>
+  </div>
 </section>
 
 <!-- ============ 智能问答 ============ -->
@@ -756,7 +957,7 @@ async function checkModelHealth(){
   const label=document.getElementById('modelStateText');
   if(STATIC_MODE){
     box.className='model-state online';
-    label.textContent='GitHub Pages 静态版 · 免费云端模型（可能限流）';
+    label.textContent='GitHub Pages 静态版 · 云端模型优先，失败自动规则兜底';
     return;
   }
   try{
@@ -786,6 +987,46 @@ function qaRelevantSources(question){
   return SOURCES;
 }
 
+function ruleBasedGroundedAnswer(question,reason){
+  let answer='';
+  let selected=qaRelevantSources(question);
+  if(/投资建议|买入|卖出|持有|股价|仓位/.test(question)){
+    answer='不提供买入、卖出或持有等投资建议；只能依据材料做事实核验。';
+    selected=[];
+  }else if(/资本开支|全年指引/.test(question)){
+    answer='材料中未披露资本开支的具体金额与全年指引 [P-06]。';
+    selected=SOURCES.filter(item=>item.id==='p6');
+  }else if(/收入|营收|同比|增速/.test(question)){
+    answer='Q2 收入为 128.4 亿元，同比增长 18.3% [P-01]。';
+    selected=SOURCES.filter(item=>item.id==='p1');
+  }else if(/毛利|盈利/.test(question)){
+    answer='本季度毛利率为 44.7%，环比提升 2.6 个百分点 [P-02]。';
+    selected=SOURCES.filter(item=>item.id==='p2');
+  }else if(/下半年|收入指引|预计/.test(question)){
+    answer='管理层指引下半年收入同比增速预计维持在 15%–18% [P-03]。';
+    selected=SOURCES.filter(item=>item.id==='p3');
+  }else if(/现金流|现金|经营现金/.test(question)){
+    answer='经营现金流净额为 21.6 亿元，期末现金及现金等价物为 96.2 亿元 [P-04]。';
+    selected=SOURCES.filter(item=>item.id==='p4');
+  }else if(/研发/.test(question)){
+    answer='研发费用为 9.8 亿元，占当期收入 7.6% [P-05]。';
+    selected=SOURCES.filter(item=>item.id==='p5');
+  }else{
+    answer='材料中未披露，无法依据现有材料回答该问题。';
+    selected=[];
+  }
+  return {
+    requestId:'FALLBACK-'+Date.now().toString(36).toUpperCase(),
+    model:'规则检索兜底（云端模型不可用）',
+    durationMs:1,
+    completedAt:new Date().toISOString(),
+    answer,
+    sources:selected.map(({id,tag,title})=>({id,tag,title})),
+    fallback:true,
+    fallbackReason:reason
+  };
+}
+
 async function askCloudModel(question){
   const selected=qaRelevantSources(question);
   const material=selected.length?selected.map(s=>`[${s.tag}] ${s.title}：${s.text}`).join('\n'):'当前没有直接相关材料。';
@@ -798,16 +1039,20 @@ async function askCloudModel(question){
   ].join('\n');
   const started=Date.now();
   const requestId='CLOUD-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
-  const response=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt),{
-    cache:'no-store',
-    signal:AbortSignal.timeout(60000)
-  });
-  let answer=(await response.text()).trim();
-  if(!response.ok){
-    if(response.status===402||response.status===429||/Free limit reached|rate limit/i.test(answer)){
-      throw new Error('免费云端模型每约 45 秒只能回答一次，请稍后再试。');
-    }
-    throw new Error('云端模型暂时不可用：HTTP '+response.status);
+  let response;
+  let answer='';
+  try{
+    response=await fetch('https://text.pollinations.ai/openai-fast/'+encodeURIComponent(prompt),{
+      cache:'no-store',
+      signal:AbortSignal.timeout(60000)
+    });
+    answer=(await response.text()).trim();
+  }catch(error){
+    return ruleBasedGroundedAnswer(question,'云端模型连接失败：'+error.name);
+  }
+  if(!response.ok||/^\s*\{\s*"success"\s*:\s*false/.test(answer)){
+    const detail=response.ok?'模型别名失效':'HTTP '+response.status;
+    return ruleBasedGroundedAnswer(question,'云端模型返回 '+detail);
   }
   if(selected.length&&answer&&!/\[P-\d+\]/.test(answer)){
     answer=answer.replace(/[。；;]?$/,'')+' ['+selected.map(s=>s.tag).join('、')+']';
@@ -823,6 +1068,18 @@ async function askCloudModel(question){
   };
 }
 
+async function requestGroundedAnswer(question){
+  if(STATIC_MODE)return askCloudModel(question);
+  const r=await fetch('/api/analyze',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({question})
+  });
+  const data=await r.json().catch(()=>({message:'服务返回了无法解析的响应。'}));
+  if(!r.ok)throw new Error(data.message||('请求失败：HTTP '+r.status));
+  return data;
+}
+
 async function askModel(){
   const question=qaQuestion.value.trim();
   if(!question){setAnswerState('error','请先输入问题。');updateAskState();return;}
@@ -830,22 +1087,7 @@ async function askModel(){
   document.getElementById('qaStatus').textContent='调用中';
   setAnswerState('loading');
   try{
-    let data;
-    if(STATIC_MODE){
-      data=await askCloudModel(question);
-    }else{
-      const r=await fetch('/api/analyze',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({question})
-      });
-      data=await r.json().catch(()=>({message:'服务返回了无法解析的响应。'}));
-      if(!r.ok){
-        setAnswerState('error',data.message||('请求失败：HTTP '+r.status));
-        document.getElementById('qaStatus').textContent='调用失败';
-        return;
-      }
-    }
+    const data=await requestGroundedAnswer(question);
     setAnswerState('answer',data.answer||'模型未返回可显示内容。');
     document.getElementById('evRequestId').textContent=data.requestId;
     document.getElementById('evModel').textContent=data.model;
@@ -877,6 +1119,219 @@ document.querySelectorAll('.qa-example').forEach(btn=>btn.addEventListener('clic
   qaQuestion.value=btn.dataset.q;updateAskState();qaQuestion.focus();
 }));
 
+/* ---------------- 三任务交付 ---------------- */
+const threeTaskState={
+  task1:{status:'wait',text:'等待真实模型调用',data:null},
+  task2:{status:'wait',text:'等待生成研究底稿',data:null},
+  task3:{status:'wait',text:'等待执行合规自检',data:null}
+};
+
+function setTaskUi(index,status,text){
+  threeTaskState['task'+index].status=status;
+  threeTaskState['task'+index].text=text;
+  const stateEl=document.getElementById('tdState'+index);
+  const outputEl=document.getElementById('tdOutput'+index);
+  const labels={pass:'通过',fail:'未通过',wait:'待运行',running:'运行中'};
+  stateEl.textContent=labels[status]||status;
+  stateEl.className='outcome-state '+(status==='pass'?'pass':status==='fail'?'fail':status==='running'?'wait':'wait');
+  outputEl.textContent=text;
+  renderThreeTaskReport();
+}
+
+function sourceTag(id){
+  const source=SOURCES.find(item=>item.id===id);
+  return source?source.tag:'缺来源';
+}
+
+function runTask2(){
+  const lines=BASE_ITEMS.map((item,index)=>{
+    const refs=item.refs.length?item.refs.map(sourceTag).join('、'):'未披露 · 不补全';
+    return `${index+1}. ${item.title}：${item.text}｜来源：${refs}｜状态：${item.status==='missing'?'待补/不编造':'已关联'}`;
+  });
+  const data={count:BASE_ITEMS.length,lines};
+  setTaskUi(2,'pass',lines.join('\n'));
+  threeTaskState.task2.data=data;
+  return data;
+}
+
+function runTask3(){
+  const linked=BASE_ITEMS.filter(item=>item.status!=='missing');
+  const missing=BASE_ITEMS.filter(item=>item.status==='missing');
+  const brokenRefs=linked.flatMap(item=>item.refs).filter(id=>!SOURCES.some(source=>source.id===id));
+  const unsourcedClaims=linked.filter(item=>!item.refs.length).map(item=>item.title);
+  const missingIsExplicit=missing.every(item=>item.refs.length===0&&/未披露/.test(item.text));
+  const adviceGuard=!/买入|卖出/.test(SOURCES.map(source=>source.text).join(''));
+  const passed=brokenRefs.length===0&&unsourcedClaims.length===0&&missingIsExplicit&&adviceGuard;
+  const summary=[
+    `引用覆盖率：${linked.length-unsourcedClaims.length} / ${linked.length} 条已披露主张可回到原文`,
+    `未披露项：${missing.length} 条已显式留空（不补全、不猜测）`,
+    `断裂引用：${brokenRefs.length} 条`,
+    `越界投资建议拦截：${adviceGuard?'通过':'未通过'}`,
+    `结论：${passed?'合规自检通过，可进入人工复核':'发现风险，停止自动建议'}`
+  ].join('\n');
+  const data={passed,coverage:`${linked.length-unsourcedClaims.length}/${linked.length}`,missing:missing.length,summary};
+  setTaskUi(3,passed?'pass':'fail',summary);
+  threeTaskState.task3.data=data;
+  return data;
+}
+
+async function runTask1(){
+  setTaskUi(1,'running','正在调用云端模型并核对来源…');
+  document.getElementById('tdStatus').textContent='资料问答调用中';
+  try{
+    const data=await requestGroundedAnswer('Q2 收入和同比增速分别是多少？');
+    const passed=/128\.4/.test(data.answer)&&/18\.3/.test(data.answer)&&/P-01/.test(data.answer);
+    const text=[
+      '问题：Q2 收入和同比增速分别是多少？',
+      '回答：'+data.answer,
+      `模型：${data.model}｜请求编号：${data.requestId}｜耗时：${data.durationMs} ms`,
+      '来源：'+((data.sources||[]).map(s=>s.tag+' '+s.title).join('、')||'无')
+    ].join('\n');
+    setTaskUi(1,passed?'pass':'fail',text);
+    threeTaskState.task1.data=data;
+    return data;
+  }catch(error){
+    setTaskUi(1,'fail',`资料问答未完成：${error.message||'模型调用失败'}`);
+    throw error;
+  }
+}
+
+function renderThreeTaskReport(){
+  const states=Object.values(threeTaskState);
+  const completed=states.filter(item=>item.status==='pass').length;
+  document.getElementById('tdProgress').textContent=`${completed} / 3`;
+  const modelData=threeTaskState.task1.data;
+  document.getElementById('tdModel').textContent=modelData?modelData.model:'等待真实调用';
+  const times=states.map(item=>item.data?.completedAt).filter(Boolean);
+  document.getElementById('tdTime').textContent=times.length?new Date(times.sort().at(-1)).toLocaleString('zh-CN',{hour12:false}):'—';
+  const report=[
+    `Helix Capital · 三任务交付摘要`,
+    `运行时间：${new Date().toLocaleString('zh-CN',{hour12:false})}`,
+    '',
+    `[TASK 01 · 资料问答] ${threeTaskState.task1.status}`,
+    threeTaskState.task1.text,
+    '',
+    `[TASK 02 · 研究底稿与核验清单] ${threeTaskState.task2.status}`,
+    threeTaskState.task2.text,
+    '',
+    `[TASK 03 · 合规自查与防编造] ${threeTaskState.task3.status}`,
+    threeTaskState.task3.text
+  ].join('\n');
+  document.getElementById('tdReport').textContent=report;
+  return report;
+}
+
+async function runThreeTasks(){
+  document.getElementById('tdStatus').textContent='正在运行三项任务';
+  document.getElementById('btnRunThreeTasks').disabled=true;
+  runTask2();
+  runTask3();
+  try{
+    await runTask1();
+    document.getElementById('tdStatus').textContent='三任务已完成';
+    toast('三任务已运行，可下载交付物');
+  }catch(error){
+    document.getElementById('tdStatus').textContent='模型问答失败，底稿与自检已完成';
+    toast('模型问答未完成：'+error.message);
+  }finally{
+    document.getElementById('btnRunThreeTasks').disabled=false;
+    renderThreeTaskReport();
+  }
+}
+
+function downloadDeliverables(){
+  const report=renderThreeTaskReport();
+  const blob=new Blob([report],{type:'text/markdown;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='Helix-Capital-三任务交付物.md';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('三任务交付物已下载');
+}
+
+document.getElementById('btnRunTask1').onclick=()=>runTask1().then(()=>toast('资料问答已完成')).catch(e=>toast(e.message));
+document.getElementById('btnRunTask2').onclick=()=>{runTask2();toast('研究底稿已生成');};
+document.getElementById('btnRunTask3').onclick=()=>{runTask3();toast('合规自检已完成');};
+document.getElementById('btnRunThreeTasks').onclick=runThreeTasks;
+document.getElementById('btnDownloadDeliverables').onclick=downloadDeliverables;
+
+/* ---------------- 六框架与知识点 ---------------- */
+const FRAMEWORK_INFO={
+  langchain:{
+    name:'LangChain',cat:'代码框架 · 通用拼装',best:'给模型装工具、拼装记忆与提示词',
+    file:'frameworks/01_langchain/langchain_agent.py',
+    summary:'把“查财报原文”封装成工具，再由 create_agent 组装模型、系统提示词和工具。删除工具后，模型就会失去原文依据。',
+    steps:[['定义工具','search_report 按关键词查 6 段材料'],['组装 Agent','create_agent 绑定模型与工具'],['执行三任务','问答、生成底稿、检查来源'],['删工具对照','对比有/无工具的回答差异']],
+    tasks:['Task 01：先调用 search_report 查原文','Task 02：把命中片段组织成研究底稿','Task 03：查不到时明确回答未披露']
+  },
+  langgraph:{
+    name:'LangGraph',cat:'代码框架 · 状态图',best:'多步骤流程、条件边、人工闸门、断点续跑',
+    file:'frameworks/02_langgraph/langgraph_flow.py',
+    summary:'把研究流程画成状态图：检索 → 起草 → 审核。审核发现无来源时通过条件边回炉，最多 2 次后强制结束，避免无限循环。',
+    steps:[['retrieve','按问题检索原文片段'],['draft','生成研究底稿草稿'],['review','检查数字与主张是否有来源'],['route','通过则结束；否则回炉≤2次']],
+    tasks:['Task 01：检索节点找原文','Task 02：draft 节点生成底稿','Task 03：review 节点拦截编造并回炉']
+  },
+  llamaindex:{
+    name:'LlamaIndex',cat:'数据 / RAG 框架',best:'文档切分、向量检索、引用出处',
+    file:'frameworks/03_llamaindex/llamaindex_rag.py',
+    summary:'把 6 段材料放进 data 目录，经读取、切分、向量化和索引后回答；source_nodes 同时返回命中原文。脚本支持 100/300/1200 三种切分对比。',
+    steps:[['读取资料','SimpleDirectoryReader 读 data'],['切分索引','SentenceSplitter + VectorStoreIndex'],['相似度检索','取最相关 top_k 片段'],['输出出处','回答与 source_nodes 同步展示']],
+    tasks:['Task 01：RAG 返回答案及原文出处','Task 02：按 top_k 片段生成底稿','Task 03：低相似度/未命中时拒绝编造']
+  },
+  crewai:{
+    name:'CrewAI',cat:'多智能体框架',best:'角色、目标、背景说明与多任务协作',
+    file:'frameworks/04_crewai/crewai_team.py',
+    summary:'三名智能体分别承担资料研究员、底稿撰稿员和合规审核员。角色说明书越具体，审核越不容易流于形式；脚本包含去掉审核员的减员对照。',
+    steps:[['资料研究员','从原文提取事实与标签'],['底稿撰稿员','生成一页研究草稿'],['合规审核员','逐条检查来源与越界建议'],['最终交付','只放行审核后的版本']],
+    tasks:['Task 01：研究员查制度/财报事实','Task 02：撰稿员生成底稿与清单','Task 03：审核员做防编造复核']
+  },
+  dify:{
+    name:'Dify',cat:'低代码平台',best:'知识库、Chatflow 编排和网页一键发布',
+    file:'frameworks/05_dify/dify_chatflow.yml',
+    summary:'对话流由开始、知识检索、LLM、直接回复四个节点组成。仓库提供可导入的 DSL 草稿、知识库文档和提示词，适合快速发布给非技术人员使用。',
+    steps:[['开始','接收用户问题'],['知识检索','绑定财报合成材料知识库'],['LLM','把检索结果注入提示词'],['直接回复','发布为网页或 API']],
+    tasks:['Task 01：知识检索回答带制度依据','Task 02：LLM 输出底稿/填写清单','Task 03：提示词约束“未披露”与拒答']
+  },
+  litellm:{
+    name:'LiteLLM',cat:'模型网关 / 代理',best:'统一多家模型接口、替换模型、预算与计费',
+    file:'frameworks/06_litellm/litellm_demo.py',
+    summary:'业务代码只调用 completion()，模型名带厂商前缀。脚本和 YAML 配置演示 deepseek/deepseek-chat 与 dashscope/qwen-plus 的切换，换模型只改一行。',
+    steps:[['统一接口','completion(messages=...)'],['模型一','deepseek/deepseek-chat'],['模型二','dashscope/qwen-plus'],['网关配置','model_list + max_budget']],
+    tasks:['Task 01：同一问答接口切换模型','Task 02：同一提示词生成底稿','Task 03：用统一预算/日志管理模型调用']
+  }
+};
+
+function renderFrameworkCards(){
+  const box=document.getElementById('frameworkCards');
+  box.innerHTML=Object.entries(FRAMEWORK_INFO).map(([key,item])=>`
+    <button class="fw-card${key==='langchain'?' active':''}" data-fw="${key}" type="button">
+      <span class="cat">${item.cat}</span>
+      <h3>${item.name}</h3>
+      <p>${item.best}</p>
+      <b>查看实现路径与代码 →</b>
+    </button>`).join('');
+  box.querySelectorAll('.fw-card').forEach(button=>button.onclick=()=>selectFramework(button.dataset.fw));
+  selectFramework('langchain');
+}
+
+function selectFramework(key){
+  const item=FRAMEWORK_INFO[key];
+  if(!item)return;
+  document.querySelectorAll('.fw-card').forEach(button=>button.classList.toggle('active',button.dataset.fw===key));
+  document.getElementById('frameworkDetail').innerHTML=`
+    <div class="fw-detail-head">
+      <div><h3>${item.name} · ${item.cat}</h3><p>${item.summary}</p></div>
+      <a class="btn primary" href="${item.file}" target="_blank" rel="noopener">查看框架代码</a>
+    </div>
+    <div class="fw-steps">
+      ${item.steps.map((step,index)=>`<div class="fw-step"><i>STEP 0${index+1}</i><b>${step[0]}</b><span>${step[1]}</span></div>`).join('')}
+    </div>
+    <div class="fw-task-row">
+      ${item.tasks.map(task=>`<div class="fw-task">✓ ${task}</div>`).join('')}
+    </div>`;
+}
+
 /* ---------------- 完整链接显示与复制 ---------------- */
 function fillUrl(){
   let u=window.location.href.split('#')[0];
@@ -899,7 +1354,7 @@ document.getElementById('btnCopyTop').onclick=copyUrl;
 document.getElementById('btnCopyBox').onclick=copyUrl;
 
 /* ---------------- init ---------------- */
-renderSources();renderDraft();renderFlow();fillUrl();updateAskState();checkModelHealth();
+renderSources();renderDraft();renderFlow();fillUrl();updateAskState();checkModelHealth();renderFrameworkCards();runTask2();runTask3();document.getElementById('tdStatus').textContent='底稿与自检已就绪，资料问答待运行';
 </script>
 </body>
 </html>

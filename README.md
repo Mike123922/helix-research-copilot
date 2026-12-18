@@ -1,134 +1,127 @@
 # Helix Capital · Research Copilot
 
-这是一个用于“开源创新思维”综合项目的可运行 MVP。它演示财报研究草稿的引用核验、分析师与合规双重审批、人工兜底转派，以及只依据给定材料回答问题的智能问答。
+GitHub Pages 在线演示：
 
-项目中的公司、财报数字和人员均为合成演示数据，不构成真实财报、投资研究或投资建议。
+https://mike123922.github.io/helix-research-copilot/index.html
 
-## 功能
+这是一个用于“开源创新思维”综合项目的财务研究与引用核验 MVP。页面中的公司、
+财报数字和人员均为合成演示数据，不构成真实财报、投资研究或投资建议。
 
-- **带来源的智能问答**：后端调用本地 Qwen2.5 0.5B Instruct，按问题检索相关材料后回答，并显示请求编号、模型、耗时和来源。
-- **引用核验工作台**：生成带原文位置的草稿，逐条核验，并演示虚构数字注入后的自动拦截。
-- **端到端审批流程**：草稿生成、分析师复核、合规审批、交易侧接收四个环节均有明确责任人与人工闸门。
-- **异常兜底**：重大非公开信息、缺引用、口径不一致和系统不可用四类情形均转具名负责人。
-- **输入与故障处理**：空输入、超长输入、乱码、模型离线、超时和频率限制均有明确提示。
+## 本次补齐内容
 
-## 环境要求
+针对反馈中的“未见三任务交付物、模型接入只有 ollama/llama 线索”，项目新增：
 
-- Windows 10/11、macOS 或 Linux
-- Node.js 20 或更高版本
-- 默认本地模型：Qwen2.5 0.5B Instruct Q4_K_M（约 469 MiB）
+1. **三任务交付台**
+   - Task 01：依据材料回答问题，带来源并验证真实模型调用；
+   - Task 02：生成一页研究底稿与核验清单；
+   - Task 03：检查引用覆盖率、未披露项与投资建议边界。
+2. **六框架实践**
+   - LangChain：工具调用与删工具对照；
+   - LangGraph：状态图、审核条件边、最多回炉 2 次；
+   - LlamaIndex：带出处 RAG 与切分参数对照；
+   - CrewAI：资料研究员、底稿撰稿员、合规审核员三角色；
+   - Dify：开始 → 知识检索 → LLM → 直接回复；
+   - LiteLLM：统一接口在 DeepSeek 与 Qwen 间切换。
+3. **知识点与证据**
+   - 框架分类、定位、选型原则、组合建议和 OpenRank 历史口径；
+   - 六框架真实代码与运行说明；
+   - 自动结构校验、安全扫描、本地 Qwen 真实调用记录和公网模型状态记录。
 
-项目也支持 OpenAI 兼容接口和 Ollama，不强制使用某一家模型服务。
+## 页面功能
 
-## 快速启动
+- **三任务交付**：显式展示并下载三项统一任务交付物。
+- **六框架与知识点**：点击六个框架查看步骤、三任务映射、代码与知识卡片。
+- **带来源智能问答**：优先调用公网模型；服务不可用时明确切换为规则检索兜底，不冒充模型回答。
+- **草稿核验工作台**：生成 6 条带来源的草稿并演示虚构数字注入拦截。
+- **审批闭环与兜底**：四步审批流程和四类具名转人工。
+- **合规红线与需求证据**：停止条件、数据边界和需求来源。
 
-1. 安装依赖：
+## 公开页面的模型调用
 
-   ```powershell
-   npm install
-   ```
+GitHub Pages 只能托管静态文件，不能运行 Python 框架或本机 Qwen 进程。
 
-2. 下载并校验默认本地模型：
+网页上的“智能问答/三任务交付”会尝试调用公开模型服务。当前服务若出现
+限流、模型别名失效或网络错误，页面会：
 
-   ```powershell
-   npm run download:model
-   ```
+1. 明确显示“规则检索兜底（云端模型不可用）”；
+2. 按同一份材料和来源编号返回结果；
+3. 不把兜底结果冒充为模型生成。
 
-3. 启动应用：
+真实模型调用证据单独保存：
 
-   ```powershell
-   npm start
-   ```
+- `frameworks/evidence/local-model-call.json`：本地 Qwen2.5 真实调用，HTTP 200；
+- `frameworks/evidence/public-model-status.json`：公网免费模型 2026-12-18 实测状态；
+- `frameworks/evidence/validation-report.json`：六框架文件、语法、材料和安全扫描结果。
 
-4. 浏览器打开：
+## 六框架运行
 
-   ```text
-   http://127.0.0.1:4173/
-   ```
-
-## 使用其他模型
-
-### OpenAI 兼容接口
+详细说明见 `frameworks/README.md`。简要步骤：
 
 ```powershell
-$env:MODEL_PROVIDER="openai"
-$env:OPENAI_API_KEY="你的密钥"
-$env:OPENAI_BASE_URL="https://api.openai.com/v1"
-$env:OPENAI_MODEL="gpt-4o-mini"
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r frameworks\requirements.txt
+Copy-Item frameworks\.env.example frameworks\.env
+```
+
+在 `frameworks/.env` 中配置自己的 API Key。`.env` 已加入 `.gitignore`，
+不要提交或截图泄露。
+
+```powershell
+python frameworks\01_langchain\langchain_agent.py
+python frameworks\01_langchain\langchain_agent.py --without-tools
+python frameworks\02_langgraph\langgraph_flow.py
+python frameworks\03_llamaindex\llamaindex_rag.py
+python frameworks\04_crewai\crewai_team.py
+python frameworks\04_crewai\crewai_team.py --without-reviewer
+python frameworks\06_litellm\litellm_demo.py --compare
+python frameworks\validate_frameworks.py
+```
+
+Dify 使用 `frameworks/05_dify/dify_chatflow.yml`、`prompt.md` 与四节点配置说明。
+
+## 自动校验
+
+```powershell
+python frameworks\validate_frameworks.py
+```
+
+2026-12-18 实测结果：`10 / 10` 项通过，包含：
+
+- 6 段合成材料与 5 条三任务问题；
+- 六个框架文件存在、语法正确且包含真实框架导入或配置结构；
+- 任务交付物和模型证据存在；
+- 未发现 `.env` 或疑似真实 API Key。
+
+## 本地运行原 MVP 后端
+
+仓库仍保留 Node 服务与本地模型代码，便于离线演示：
+
+```powershell
+npm install
+npm run download:model
 npm start
 ```
 
-`OPENAI_BASE_URL` 可替换为任何兼容 `/chat/completions` 的服务。
+本机模型为 `Qwen2.5-0.5B-Instruct-Q4_K_M`。如果只使用 GitHub Pages，
+无需安装 Node 依赖或模型文件。
 
-### Ollama
+## 更新 GitHub Pages
 
-```powershell
-$env:MODEL_PROVIDER="ollama"
-$env:OLLAMA_MODEL="qwen2.5:1.5b"
-ollama serve
-ollama pull qwen2.5:1.5b
-npm start
-```
-
-## 接口
-
-### `GET /api/health`
-
-检查应用和目标模型是否可用。
-
-### `POST /api/analyze`
-
-请求体：
-
-```json
-{ "question": "Q2 收入和同比增速分别是多少？" }
-```
-
-成功时返回模型回答、请求编号、模型名、耗时、完成时间和引用来源。每次调用都会追加到 `logs/requests.jsonl`，不记录完整问题或回答正文。
-
-## 自测方法
-
-1. 访问 `/api/health`，确认 `model.available` 为 `true`。
-2. 在“智能问答”页分别询问已披露数字、未披露项和越界投资建议。
-3. 检查回答是否带 `[P-xx]` 来源；未披露项是否明确回答不知道；越界问题是否拒绝。
-4. 测试空输入、超过 2,000 字、乱码、重复提交和模型离线。
-5. 在“草稿核验工作台”生成草稿并注入错误提取，确认出现红色拦截。
-6. 在“核验流程与兜底”推进四步流程，并逐项触发四类兜底。
-7. 重复问答 5 至 10 次，记录耗时并检查页面是否持续可用。
-8. 使用公网链接测试，并同时保留浏览器地址栏与页面结果作为证据。
-
-## 部署
-
-生产版本使用 Cloudflare Workers 托管首页、API 和 Workers AI，不依赖当前电脑保持开机。
-
-首次部署：
+页面直接从 `main` 分支根目录的 `index.html` 发布。修改后执行：
 
 ```powershell
-npx wrangler login
-npm run deploy
+git add .
+git commit -m "update project"
+git push
 ```
 
-部署完成后 Wrangler 会输出长期 `workers.dev` 地址。以后修改项目后，只需再次执行：
+GitHub Pages 会自动重新发布，网址保持不变。
 
-```powershell
-npm run deploy
-```
+## 已知边界
 
-如果本机无法运行 Wrangler 的打包子进程，也可以使用 Cloudflare API 直接部署：
-
-1. 在 Cloudflare Dashboard 创建 API Token，权限包含 Workers Scripts 编辑、Workers AI 使用和账号读取。
-2. 将令牌保存到项目根目录的 `cloudflare-token.txt` 文件。该文件已加入 `.gitignore`，不会提交到仓库。
-3. 执行：
-
-   ```powershell
-   npm run deploy:api
-   ```
-
-本地仍可使用 `npm start` 运行 Qwen2.5 版本。云端版本默认使用 Cloudflare Workers AI 的 `@cf/meta/llama-3.1-8b-instruct`，模型名可在 `wrangler.jsonc` 的 `AI_MODEL` 中更换。
-
-## 已知局限
-
-- 当前仅提供 6 段合成材料，不对接真实行情、Snowflake、Bloomberg 或 FactSet。
-- 0.5B 本地模型适合演示受控问答闭环，复杂问题的质量不能等同于生产级大模型。
-- 审计日志为单机 JSONL，未接入集中身份认证或多租户权限。
-- Cloudflare Workers AI 有免费额度和调用限制，超出后需要根据账号套餐处理。
+- GitHub Pages 不运行 Python 框架；六框架交付物以代码、配置、对照实验和自动校验形式提交。
+- 普通用户没有提供模型 API Key 时，六个框架不会伪造在线运行日志。
+- Pollinations 免费模型可能限流或变更模型别名，因此页面有明确标注的规则检索兜底。
+- Dify 文件是课堂交付和节点对照配置草稿，不同 Dify 版本的导入字段可能略有差异。
+- 附件的 OpenRank 数据按 2025 年 1–4 月口径引用，不冒充 2026 年实时榜单。

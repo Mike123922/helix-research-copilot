@@ -1,0 +1,22 @@
+{
+  "request_id": "EVIDENCE-MXSG0BRH",
+  "recorded_at": "2026-12-18T03:42:50.286Z",
+  "provider": "Pollinations Free LLM",
+  "model": "openai-fast",
+  "endpoint_template": "https://text.pollinations.ai/openai-fast/{prompt}",
+  "http_status": 400,
+  "cors": "*",
+  "duration_ms": 1059,
+  "question": "Q2 收入和同比增速分别是多少？",
+  "source_ids": [
+    "P-01"
+  ],
+  "answer": "{\"success\":false,\"error\":{\"message\":\"Invalid model or alias: \\\"openai/gpt-6-luna:classic\\\". Must be a valid model name or alias.\",\"code\":\"BAD_REQUEST\",\"timestamp\":\"2026-12-18T03:39:17.155Z\"},\"status\":400}",
+  "checks": {
+    "contains_128_4": false,
+    "contains_18_3": false,
+    "contains_citation": false,
+    "passed": false
+  },
+  "service_available": false
+}
