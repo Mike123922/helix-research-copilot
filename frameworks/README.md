@@ -62,8 +62,9 @@ python frameworks\validate_frameworks.py
 node frameworks\test_auth.mjs
 ```
 
-结果写入 `frameworks/evidence/auth-test.json`，覆盖注册、重复账号拦截、错误
-密码拒绝、邮箱登录、会话恢复、退出，以及本地存储不含明文密码。
+结果写入 `frameworks/evidence/auth-test.json`，覆盖本地演示模式和 CloudBase
+跨设备适配两套路径：注册、重复账号、错误密码、邮箱登录、会话恢复、退出，以及
+本地存储不含明文密码。
 
 ## 站点真实模型证据
 

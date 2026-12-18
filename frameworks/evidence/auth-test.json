@@ -1,8 +1,13 @@
 {
-  "generated_at": "2026-12-18T04:10:06.351Z",
+  "generated_at": "2026-12-18T04:14:58.367Z",
   "algorithm": "PBKDF2-SHA256",
-  "storage": "browser localStorage/sessionStorage demo",
+  "storage": "localStorage demo fallback + CloudBase cross-device adapter",
   "checks": [
+    {
+      "name": "local_auth_mode",
+      "passed": true,
+      "detail": "local"
+    },
     {
       "name": "register",
       "passed": true,
@@ -31,17 +36,42 @@
     {
       "name": "session_restores_user",
       "passed": true,
-      "detail": "ea2abce0-7c75-4c65-a210-6046dd146fdd"
+      "detail": "c84ba313-d596-4690-b9c0-ac14aba9d9f8"
     },
     {
       "name": "logout_clears_session",
       "passed": true,
       "detail": "session removed"
+    },
+    {
+      "name": "cloudbase_mode_enabled",
+      "passed": true,
+      "detail": "cloudbase"
+    },
+    {
+      "name": "cloudbase_register",
+      "passed": true,
+      "detail": "{\"env\":\"test-env-id\",\"email\":\"cloudteacher@example.com\",\"name\":\"cloudteacher\"}"
+    },
+    {
+      "name": "cloudbase_login",
+      "passed": true,
+      "detail": "cloudteacher@example.com"
+    },
+    {
+      "name": "cloudbase_session_restore",
+      "passed": true,
+      "detail": "persisted CloudBase session restored"
+    },
+    {
+      "name": "cloudbase_logout",
+      "passed": true,
+      "detail": "signOut called"
     }
   ],
   "summary": {
-    "total": 7,
-    "passed": 7,
+    "total": 13,
+    "passed": 13,
     "failed": 0
   }
 }

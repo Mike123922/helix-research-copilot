@@ -4,11 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Helix Capital · Research Copilot｜MVP 演示</title>
+<script src="cloudbase-config.js"></script>
+<script src="https://static.cloudbase.net/cloudbase-js-sdk/3.11.4/cloudbase.full.js"></script>
 <script src="auth.js"></script>
 <script>
-if (!window.HelixAuth || !window.HelixAuth.requireAuth()) {
-  document.documentElement.style.display = 'none';
-}
+document.documentElement.style.display = 'none';
+(async function () {
+  try {
+    const user = window.HelixAuth ? await window.HelixAuth.requireAuth() : null;
+    if (user) document.documentElement.style.display = '';
+  } catch {
+    window.location.replace('login.html');
+  }
+})();
 </script>
 <style>
 :root{
@@ -1363,10 +1371,11 @@ function fallbackCopy(u,done){
 }
 document.getElementById('btnCopyTop').onclick=copyUrl;
 document.getElementById('btnCopyBox').onclick=copyUrl;
-const currentUser=window.HelixAuth.getCurrentUser();
-if(currentUser)document.getElementById('currentUser').textContent=currentUser.username;
-document.getElementById('btnLogout').onclick=()=>{
-  window.HelixAuth.logout();
+window.HelixAuth.getCurrentUser().then(currentUser=>{
+  if(currentUser)document.getElementById('currentUser').textContent=currentUser.username;
+});
+document.getElementById('btnLogout').onclick=async()=>{
+  await window.HelixAuth.logout();
   window.location.replace('login.html');
 };
 

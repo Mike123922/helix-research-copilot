@@ -29,7 +29,7 @@ https://mike123922.github.io/helix-research-copilot/index.html
 
 ## 页面功能
 
-- **登录与注册**：首次访问必须注册账号并登录；密码使用 PBKDF2-SHA256 加盐哈希，不保存明文。
+- **登录与注册**：首次访问必须注册账号并登录；支持 CloudBase 跨设备同步，未配置时回退到当前浏览器本地演示账号。
 - **三任务交付**：显式展示并下载三项统一任务交付物。
 - **六框架与知识点**：点击六个框架查看步骤、三任务映射、代码与知识卡片。
 - **带来源智能问答**：优先调用公网模型；服务不可用时明确切换为规则检索兜底，不冒充模型回答。
@@ -81,6 +81,34 @@ python frameworks\validate_frameworks.py
 
 Dify 使用 `frameworks/05_dify/dify_chatflow.yml`、`prompt.md` 与四节点配置说明。
 
+## 跨设备登录配置
+
+当前仓库的 `cloudbase-config.js` 默认 `envId` 为空，此时是“当前浏览器本地演示
+模式”。要启用真正的跨设备同步：
+
+1. 登录腾讯云开发控制台并创建 CloudBase 环境（建议地域上海）；
+2. 在身份认证中启用邮箱密码注册/登录；
+3. 复制环境 ID，写入 `cloudbase-config.js`：
+
+```javascript
+window.HELIX_CLOUDBASE_CONFIG = {
+  envId: "你的环境-ID",
+  region: "ap-shanghai",
+};
+```
+
+4. 执行 `git push`，GitHub Pages 自动更新。
+
+配置后，登录页和项目主页会加载 CloudBase Web SDK，账号与会话由云端保存：
+
+- 在 A 设备注册，可在 B 设备使用同一邮箱和密码登录；
+- 开启邮箱验证时，注册页会显示验证码输入框；
+- 登录会话使用 CloudBase `persistence: "local"`，可在同一设备持久保存；
+- 密码、验证码和会话均由 CloudBase 处理，前端不保存明文密码。
+
+环境 ID 和 Web SDK 公开信息可以出现在前端；不要在前端放置 SecretId、SecretKey
+或管理员密钥。
+
 ## 自动校验
 
 ```powershell
@@ -88,14 +116,15 @@ python frameworks\validate_frameworks.py
 node frameworks\test_auth.mjs
 ```
 
-2026-12-18 实测结果：六框架与安全校验 `11 / 11` 项通过，登录注册测试
-`7 / 7` 项通过，包含：
+2026-12-18 实测结果：六框架与安全校验 `11 / 11` 项通过，本地与 CloudBase
+双模式登录测试 `13 / 13` 项通过，包含：
 
 - 6 段合成材料与 5 条三任务问题；
 - 六个框架文件存在、语法正确且包含真实框架导入或配置结构；
 - 任务交付物和模型证据存在；
 - 登录页、注册、PBKDF2 哈希、主页门禁、会话与退出入口存在；
-- 注册、重复账号、错误密码、邮箱登录、会话和退出测试通过；
+- 本地注册、重复账号、错误密码、邮箱登录、会话和退出测试通过；
+- CloudBase 初始化、跨设备注册参数、邮箱密码登录、会话恢复和云退出模拟通过；
 - 未发现 `.env` 或疑似真实 API Key。
 
 ## 本地运行原 MVP 后端
@@ -130,4 +159,4 @@ GitHub Pages 会自动重新发布，网址保持不变。
 - Pollinations 免费模型可能限流或变更模型别名，因此页面有明确标注的规则检索兜底。
 - Dify 文件是课堂交付和节点对照配置草稿，不同 Dify 版本的导入字段可能略有差异。
 - 附件的 OpenRank 数据按 2025 年 1–4 月口径引用，不冒充 2026 年实时榜单。
-- GitHub Pages 没有服务端数据库，登录账号只保存在当前浏览器；跨设备或多用户真实认证需要 Supabase、Firebase 或自建后端。
+- 未填写 `cloudbase-config.js` 时，登录仍使用当前浏览器本地演示账号，不能跨设备同步。

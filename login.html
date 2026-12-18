@@ -83,7 +83,7 @@
         <p>使用已注册的用户名或邮箱登录项目。</p>
         <div class="message" id="loginMessage" role="alert"></div>
         <div class="field">
-          <label for="loginIdentifier">用户名或邮箱</label>
+          <label for="loginIdentifier" id="loginIdentifierLabel">用户名或邮箱</label>
           <input id="loginIdentifier" name="identifier" autocomplete="username" placeholder="例如：teacher 或 teacher@example.com">
         </div>
         <div class="field">
@@ -114,13 +114,20 @@
           <label for="registerConfirm">确认密码</label>
           <input id="registerConfirm" name="confirm" type="password" autocomplete="new-password" placeholder="再次输入密码">
         </div>
+        <div class="field" id="registerCodeField" hidden>
+          <label for="registerCode">邮箱验证码</label>
+          <input id="registerCode" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="输入邮箱收到的数字验证码">
+          <div class="hint">验证完成后会自动登录并进入项目。</div>
+        </div>
         <button class="submit" id="registerSubmit" type="submit">注册并进入项目</button>
       </form>
 
-      <div class="notice">演示说明：GitHub Pages 是静态网站，注册账号只保存在当前浏览器，不能跨电脑同步。正式多用户系统需要数据库和服务端认证。</div>
+      <div class="notice" id="authModeNotice">正在检测认证服务…</div>
     </section>
   </main>
 
+  <script src="cloudbase-config.js"></script>
+  <script src="https://static.cloudbase.net/cloudbase-js-sdk/3.11.4/cloudbase.full.js"></script>
   <script src="auth.js"></script>
   <script>
     (function () {
@@ -131,6 +138,9 @@
       const tabRegister = document.getElementById("tabRegister");
       const loginMessage = document.getElementById("loginMessage");
       const registerMessage = document.getElementById("registerMessage");
+      const registerCodeField = document.getElementById("registerCodeField");
+      const registerCode = document.getElementById("registerCode");
+      let pendingVerification = false;
 
       function showMessage(element, text, type) {
         element.textContent = text;
@@ -152,15 +162,26 @@
         tabRegister.setAttribute("aria-selected", String(!login));
         clearMessage(loginMessage);
         clearMessage(registerMessage);
+        pendingVerification = false;
+        registerCodeField.hidden = true;
+        registerCode.value = "";
       }
 
       tabLogin.addEventListener("click", () => switchMode("login"));
       tabRegister.addEventListener("click", () => switchMode("register"));
 
-      if (window.HelixAuth.getCurrentUser()) {
-        window.location.replace("index.html");
-        return;
+      const cloudMode = window.HelixAuth.authMode() === "cloudbase";
+      document.getElementById("authModeNotice").textContent = cloudMode
+        ? "跨设备同步已启用：账号由腾讯云开发认证服务保存，可在其他设备使用同一邮箱和密码登录。"
+        : "当前为本地演示模式：账号只保存在当前浏览器。请先在 cloudbase-config.js 填入腾讯云开发环境 ID，才能启用跨设备同步。";
+      if (cloudMode) {
+        document.getElementById("loginIdentifierLabel").textContent = "邮箱";
+        document.getElementById("loginIdentifier").placeholder = "name@example.com";
       }
+
+      window.HelixAuth.getCurrentUser().then((user) => {
+        if (user) window.location.replace("index.html");
+      });
 
       loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -190,27 +211,47 @@
       registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         clearMessage(registerMessage);
+        const verifying = pendingVerification;
         const username = document.getElementById("registerUsername").value.trim();
         const email = document.getElementById("registerEmail").value.trim();
         const password = document.getElementById("registerPassword").value;
         const confirm = document.getElementById("registerConfirm").value;
-        if (password !== confirm) {
+        const code = registerCode.value.trim();
+        if (!verifying && password !== confirm) {
           showMessage(registerMessage, "两次输入的密码不一致。", "error");
           return;
         }
         const button = document.getElementById("registerSubmit");
         button.disabled = true;
-        button.textContent = "正在创建账号…";
+        button.textContent = verifying ? "正在验证邮箱…" : "正在创建账号…";
         try {
+          if (verifying) {
+            const verifiedUser = await window.HelixAuth.verifyRegistration(code);
+            await window.HelixAuth.setSession(verifiedUser);
+            showMessage(registerMessage, "邮箱验证成功，正在进入项目…", "ok");
+            window.location.replace("index.html");
+            return;
+          }
           const user = await window.HelixAuth.registerAccount({ username, email, password });
-          window.HelixAuth.setSession(user);
+          if (user.requiresVerification) {
+            pendingVerification = true;
+            registerCodeField.hidden = false;
+            registerCode.focus();
+            showMessage(
+              registerMessage,
+              `验证码已发送至 ${user.email}，请输入邮箱验证码完成注册。`,
+              "ok",
+            );
+            return;
+          }
+          await window.HelixAuth.setSession(user);
           showMessage(registerMessage, "注册成功，正在进入项目…", "ok");
           window.location.replace("index.html");
         } catch (error) {
           showMessage(registerMessage, error.message || "注册失败，请重试。", "error");
         } finally {
           button.disabled = false;
-          button.textContent = "注册并进入项目";
+          button.textContent = pendingVerification ? "验证邮箱并登录" : "注册并进入项目";
         }
       });
     })();
