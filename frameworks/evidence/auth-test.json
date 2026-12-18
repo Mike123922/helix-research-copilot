@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-12-18T04:10:06.351Z",
+  "algorithm": "PBKDF2-SHA256",
+  "storage": "browser localStorage/sessionStorage demo",
+  "checks": [
+    {
+      "name": "register",
+      "passed": true,
+      "detail": "teacher@example.com"
+    },
+    {
+      "name": "password_is_not_stored_plaintext",
+      "passed": true,
+      "detail": "storage contains salted PBKDF2 hash only"
+    },
+    {
+      "name": "duplicate_account_blocked",
+      "passed": true,
+      "detail": "case-insensitive username"
+    },
+    {
+      "name": "wrong_password_blocked",
+      "passed": true,
+      "detail": "generic error"
+    },
+    {
+      "name": "login_with_email",
+      "passed": true,
+      "detail": "teacher@example.com"
+    },
+    {
+      "name": "session_restores_user",
+      "passed": true,
+      "detail": "ea2abce0-7c75-4c65-a210-6046dd146fdd"
+    },
+    {
+      "name": "logout_clears_session",
+      "passed": true,
+      "detail": "session removed"
+    }
+  ],
+  "summary": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0
+  }
+}

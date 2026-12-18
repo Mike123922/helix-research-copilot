@@ -56,6 +56,15 @@ python frameworks\validate_frameworks.py
 - 没有把 `.env` 或疑似真实 API Key 提交进仓库；
 - 三任务交付物、真实模型调用证据、实践记录和总结均已提交。
 
+登录注册自动测试：
+
+```powershell
+node frameworks\test_auth.mjs
+```
+
+结果写入 `frameworks/evidence/auth-test.json`，覆盖注册、重复账号拦截、错误
+密码拒绝、邮箱登录、会话恢复、退出，以及本地存储不含明文密码。
+
 ## 站点真实模型证据
 
 GitHub Pages 不能运行 Python 包。公开网页会尝试调用 Pollinations 免费模型；

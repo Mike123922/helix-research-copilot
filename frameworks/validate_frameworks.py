@@ -94,6 +94,29 @@ def main() -> int:
     if not questions_ok:
         failures.append("three_tasks_test_questions")
 
+    auth_js = (ROOT.parent / "auth.js").read_text(encoding="utf-8") if (ROOT.parent / "auth.js").is_file() else ""
+    login_html = (ROOT.parent / "login.html").read_text(encoding="utf-8") if (ROOT.parent / "login.html").is_file() else ""
+    index_html = (ROOT.parent / "index.html").read_text(encoding="utf-8") if (ROOT.parent / "index.html").is_file() else ""
+    auth_ok = all(
+        token in auth_js
+        for token in ["PBKDF2", "localStorage", "sessionStorage", "registerAccount", "authenticate"]
+    ) and all(
+        token in login_html
+        for token in ["loginForm", "registerForm", "登录项目", "注册并进入项目"]
+    ) and all(
+        token in index_html
+        for token in ["HelixAuth.requireAuth", "btnLogout", "login.html"]
+    )
+    report["checks"].append(
+        {
+            "name": "login_and_registration",
+            "passed": auth_ok,
+            "detail": "注册、PBKDF2 密码哈希、登录门禁、会话和退出入口",
+        }
+    )
+    if not auth_ok:
+        failures.append("login_and_registration")
+
     for check in CHECKS:
         path = ROOT / check["path"]
         exists = path.is_file()
@@ -152,8 +175,11 @@ def main() -> int:
         ROOT.parent / "deliverables" / "三任务交付物.md",
         ROOT / "evidence" / "local-model-call.json",
         ROOT / "evidence" / "public-model-status.json",
+        ROOT / "evidence" / "auth-test.json",
         ROOT / "evidence" / "实践记录表.csv",
         ROOT / "evidence" / "总小结.md",
+        ROOT.parent / "login.html",
+        ROOT.parent / "auth.js",
     ]
     missing_deliverables = [
         str(path.relative_to(ROOT.parent)) for path in required_deliverables if not path.is_file()

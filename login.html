@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 · Helix Capital Research Copilot</title>
+  <style>
+    :root{
+      --navy:#12263f;--navy2:#1b3a5c;--navy3:#27507a;--gold:#c8a45c;
+      --bg:#f4f6f9;--card:#fff;--text:#1c2b3a;--muted:#65778c;--line:#e3e9f0;
+      --green:#1f8a55;--green-bg:#e8f6ee;--red:#c0392b;--red-bg:#fdecea;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+      color:var(--text);background:linear-gradient(135deg,#10233a 0%,#1c456d 55%,#285f8e 100%);
+      display:grid;place-items:center;padding:24px;
+    }
+    .shell{width:min(1000px,100%);display:grid;grid-template-columns:.92fr 1.08fr;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 28px 80px rgba(5,20,38,.35)}
+    .intro{padding:42px 36px;background:linear-gradient(155deg,#112740,#1b456c);color:#fff;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+    .intro:after{content:"";position:absolute;right:-100px;bottom:-130px;width:310px;height:310px;border:1px solid rgba(255,255,255,.09);border-radius:50%;box-shadow:0 0 0 42px rgba(255,255,255,.035),0 0 0 90px rgba(255,255,255,.02)}
+    .brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+    .logo{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),#e6cf94);color:var(--navy);font-size:22px;font-weight:900}
+    .brand h1{font-size:18px;margin:0}
+    .brand p{font-size:11.5px;margin:3px 0 0;color:#b9cbe0}
+    .intro h2{font-size:30px;line-height:1.35;margin:34px 0 12px;position:relative;z-index:1}
+    .intro>div>p{font-size:13.5px;color:#cfe0f0;line-height:1.75;position:relative;z-index:1}
+    .feature-list{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px;position:relative;z-index:1}
+    .feature-list li{font-size:12.5px;color:#e4eef8;display:flex;gap:9px;align-items:flex-start}
+    .feature-list b{color:var(--gold)}
+    .intro-foot{font-size:11px;color:#9eb6cf;position:relative;z-index:1;line-height:1.7}
+    .panel{padding:34px 38px 38px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;background:#f2f5f9;border-radius:9px;padding:4px;margin-bottom:24px}
+    .tab{border:0;background:transparent;padding:10px;border-radius:7px;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+    .tab.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(18,38,63,.08)}
+    .form{display:none}
+    .form.active{display:block}
+    .form h2{font-size:22px;color:var(--navy);margin:0 0 5px}
+    .form>p{font-size:12px;color:var(--muted);margin:0 0 20px}
+    .field{margin-bottom:14px}
+    .field label{display:block;font-size:12px;font-weight:700;color:var(--navy2);margin-bottom:6px}
+    .field input{width:100%;border:1px solid #cbd6e2;border-radius:8px;padding:11px 12px;font:inherit;font-size:13px;outline:none;background:#fff}
+    .field input:focus{border-color:var(--navy3);box-shadow:0 0 0 3px rgba(39,80,122,.12)}
+    .hint{font-size:10.5px;color:var(--muted);margin-top:5px}
+    .submit{width:100%;border:0;border-radius:8px;padding:12px;background:var(--navy2);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:6px}
+    .submit:hover{background:var(--navy3)}
+    .submit:disabled{opacity:.55;cursor:wait}
+    .message{display:none;border-radius:7px;padding:9px 11px;font-size:12px;margin:0 0 14px;line-height:1.55}
+    .message.show{display:block}
+    .message.error{background:var(--red-bg);color:var(--red);border:1px solid #f3c9c4}
+    .message.ok{background:var(--green-bg);color:var(--green);border:1px solid #bfe3ce}
+    .notice{font-size:10.5px;color:var(--muted);background:#f7f9fc;border:1px dashed var(--line);border-radius:8px;padding:10px 12px;line-height:1.65;margin-top:16px}
+    @media(max-width:780px){.shell{grid-template-columns:1fr}.intro{padding:28px 26px}.intro h2{margin-top:22px;font-size:25px}.feature-list{display:none}.panel{padding:28px 24px 30px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="intro">
+      <div>
+        <div class="brand">
+          <div class="logo">H</div>
+          <div><h1>Helix Capital</h1><p>Research Copilot · MVP</p></div>
+        </div>
+        <h2>先注册账号，再进入财务研究演示</h2>
+        <p>登录后可体验三任务交付、六框架知识中心、带来源问答、引用核验与审批兜底。</p>
+        <ul class="feature-list">
+          <li><b>01</b><span>三任务：资料问答、研究底稿、合规自检</span></li>
+          <li><b>02</b><span>六框架：LangChain、LangGraph、LlamaIndex、CrewAI、Dify、LiteLLM</span></li>
+          <li><b>03</b><span>所有演示数据均为合成材料，不构成投资建议</span></li>
+        </ul>
+      </div>
+      <div class="intro-foot">开源创新思维综合项目 · 财务研究与引用核验<br>账号仅保存在当前浏览器中</div>
+    </section>
+
+    <section class="panel">
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tabLogin" type="button" role="tab" aria-selected="true">登录</button>
+        <button class="tab" id="tabRegister" type="button" role="tab" aria-selected="false">注册账号</button>
+      </div>
+
+      <form class="form active" id="loginForm" novalidate>
+        <h2>欢迎回来</h2>
+        <p>使用已注册的用户名或邮箱登录项目。</p>
+        <div class="message" id="loginMessage" role="alert"></div>
+        <div class="field">
+          <label for="loginIdentifier">用户名或邮箱</label>
+          <input id="loginIdentifier" name="identifier" autocomplete="username" placeholder="例如：teacher 或 teacher@example.com">
+        </div>
+        <div class="field">
+          <label for="loginPassword">密码</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="输入密码">
+        </div>
+        <button class="submit" id="loginSubmit" type="submit">登录项目</button>
+      </form>
+
+      <form class="form" id="registerForm" novalidate>
+        <h2>创建演示账号</h2>
+        <p>填写账号信息后即可进入项目。</p>
+        <div class="message" id="registerMessage" role="alert"></div>
+        <div class="field">
+          <label for="registerUsername">用户名</label>
+          <input id="registerUsername" name="username" autocomplete="username" placeholder="3–20 位中文、字母、数字、_ 或 -">
+        </div>
+        <div class="field">
+          <label for="registerEmail">邮箱</label>
+          <input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+        </div>
+        <div class="field">
+          <label for="registerPassword">密码</label>
+          <input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="至少 8 位，包含字母和数字">
+          <div class="hint">密码会使用 PBKDF2 加盐哈希保存在当前浏览器，不保存明文。</div>
+        </div>
+        <div class="field">
+          <label for="registerConfirm">确认密码</label>
+          <input id="registerConfirm" name="confirm" type="password" autocomplete="new-password" placeholder="再次输入密码">
+        </div>
+        <button class="submit" id="registerSubmit" type="submit">注册并进入项目</button>
+      </form>
+
+      <div class="notice">演示说明：GitHub Pages 是静态网站，注册账号只保存在当前浏览器，不能跨电脑同步。正式多用户系统需要数据库和服务端认证。</div>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const tabLogin = document.getElementById("tabLogin");
+      const tabRegister = document.getElementById("tabRegister");
+      const loginMessage = document.getElementById("loginMessage");
+      const registerMessage = document.getElementById("registerMessage");
+
+      function showMessage(element, text, type) {
+        element.textContent = text;
+        element.className = `message show ${type}`;
+      }
+
+      function clearMessage(element) {
+        element.textContent = "";
+        element.className = "message";
+      }
+
+      function switchMode(mode) {
+        const login = mode === "login";
+        loginForm.classList.toggle("active", login);
+        registerForm.classList.toggle("active", !login);
+        tabLogin.classList.toggle("active", login);
+        tabRegister.classList.toggle("active", !login);
+        tabLogin.setAttribute("aria-selected", String(login));
+        tabRegister.setAttribute("aria-selected", String(!login));
+        clearMessage(loginMessage);
+        clearMessage(registerMessage);
+      }
+
+      tabLogin.addEventListener("click", () => switchMode("login"));
+      tabRegister.addEventListener("click", () => switchMode("register"));
+
+      if (window.HelixAuth.getCurrentUser()) {
+        window.location.replace("index.html");
+        return;
+      }
+
+      loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearMessage(loginMessage);
+        const identifier = document.getElementById("loginIdentifier").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        if (!identifier || !password) {
+          showMessage(loginMessage, "请输入用户名/邮箱和密码。", "error");
+          return;
+        }
+        const button = document.getElementById("loginSubmit");
+        button.disabled = true;
+        button.textContent = "正在登录…";
+        try {
+          const user = await window.HelixAuth.authenticate(identifier, password);
+          window.HelixAuth.setSession(user);
+          showMessage(loginMessage, `登录成功，欢迎 ${user.username}。`, "ok");
+          window.location.replace("index.html");
+        } catch (error) {
+          showMessage(loginMessage, error.message || "登录失败，请重试。", "error");
+        } finally {
+          button.disabled = false;
+          button.textContent = "登录项目";
+        }
+      });
+
+      registerForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearMessage(registerMessage);
+        const username = document.getElementById("registerUsername").value.trim();
+        const email = document.getElementById("registerEmail").value.trim();
+        const password = document.getElementById("registerPassword").value;
+        const confirm = document.getElementById("registerConfirm").value;
+        if (password !== confirm) {
+          showMessage(registerMessage, "两次输入的密码不一致。", "error");
+          return;
+        }
+        const button = document.getElementById("registerSubmit");
+        button.disabled = true;
+        button.textContent = "正在创建账号…";
+        try {
+          const user = await window.HelixAuth.registerAccount({ username, email, password });
+          window.HelixAuth.setSession(user);
+          showMessage(registerMessage, "注册成功，正在进入项目…", "ok");
+          window.location.replace("index.html");
+        } catch (error) {
+          showMessage(registerMessage, error.message || "注册失败，请重试。", "error");
+        } finally {
+          button.disabled = false;
+          button.textContent = "注册并进入项目";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
